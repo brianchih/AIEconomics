@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 與經濟研究報告 — 12/03 課程講義與 Excel 模擬實作指南</title>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary-color: #1e3a8a;
+            --accent-color: #2563eb;
+            --highlight-bg: #f1f5f9;
+            --warn-bg: #fef2f2;
+            --warn-border: #fecaca;
+            --warn-text: #991b1b;
+            --info-bg: #eff6ff;
+            --info-border: #bfdbfe;
+            --info-text: #1e40af;
+            --code-bg: #f1f5f9;
+            --code-text: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 2.5rem 1rem;
+            line-height: 1.75;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin: 2.2rem 0 1rem 0;
+            padding-left: 12px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card p, .card li {
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        ul, ol {
+            padding-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        strong {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        code {
+            background-color: var(--code-bg);
+            color: var(--accent-color);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .callout {
+            padding: 1rem 1.25rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            font-size: 0.92rem;
+        }
+
+        .callout.warn {
+            background-color: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .callout.info {
+            background-color: var(--info-bg);
+            border: 1px solid var(--info-border);
+            color: var(--info-text);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.25rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin-top: 0.75rem;
+        }
+
+        th, td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--highlight-bg);
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI 與經濟研究報告 — 12/03 課程講義與 Excel 模擬實作指南</h1>
+            <p>盤勢技術面與基本面解析、隨機漫步模型（Random Walk）與台股年線下彎機率模擬</p>
+        </header>
+
+        <!-- 一、台股盤勢與基本面核心解析 -->
+        <h2 class="section-title">一、台股盤勢技術面與基本面核心解析</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h3>📈 技術面觀察：反彈 vs. 回升</h3>
+                <ul>
+                    <li><strong>趨勢扭轉關鍵</strong>：區分「反彈」與「回升」的核心在於是否<strong>突破下降趨勢的前波高點</strong>，並形成「高點越來越高、低點不破前低」的多頭結構。</li>
+                    <li><strong>均線與扣抵值解析</strong>：
+                        <ul>
+                            <li>目前台股已站上<strong>年線（240 日均線）</strong>，並突破<strong>月線（20 日均線）</strong>與下降趨勢線壓力。</li>
+                            <li><strong>月線扣抵值動態</strong>：未來一週之週一至週四因扣抵值較高，月線較難立即翻揚；待<strong>下週五過後</strong>扣抵低基期收盤價，月線上彎機率將大幅提升。</li>
+                            <li><strong>季線（60 日均線）</strong>目前仍處於下彎狀態，為中期上攻的主要反壓。</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>🔍 基本面與消息面核心變數</h3>
+                <ul>
+                    <li><strong>2027 年 vs. 2028 年 EPS 預期</strong>：市場近期回檔多在提前反映對 2028 年的預期調整；真正決定中長期多空的關鍵在於 <strong>2027 年企業獲利（EPS）是否因 AI 建設遞延而實質下修</strong>。</li>
+                    <li><strong>數據來源與資料基準</strong>：課程示範資料取自<strong>臺灣證券交易所（TWSE）</strong>，涵蓋 114 年 1 月 2 日至 115 年 12 月 2 日之每日開盤、最高、最低與收盤指數（前波高點為 10 月 7 日之 <strong>49,966 點</strong>，11 月 20 日收盤最大跌幅約 <strong>27.89%</strong>，盤中最大跌幅約 <strong>29%</strong>）。</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 二、計量方法論：隨機漫步模型與 Excel 隨機函數 -->
+        <h2 class="section-title">二、計量方法論：隨機漫步模型與 Excel 指令詳解</h2>
+        <div class="card">
+            <h3>1. 隨機漫步模型（Random Walk Model）</h3>
+            <ul>
+                <li><strong>核心概念</strong>：時間序列中最基礎的隨機模型，認為未來股價指數的變動無法完全由歷史資料精準預測，而是由<strong>前期數值加上純粹的隨機衝擊（擾動項）</strong>所決定。</li>
+                <li><strong>無漂移項基本模型</strong>：$P_t = P_{t-1} + \varepsilon_t$（最佳點預測即為當期收盤價）。</li>
+                <li><strong>帶漂移項模型（Random Walk with Drift）</strong>：$P_t = c + P_{t-1} + \varepsilon_t$（常數項 $c$ 代表市場隱含的上升或下降趨勢）。</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>2. Excel 模擬核心指令對照表</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 26%;">Excel 函數指令</th>
+                        <th style="width: 24%;">統計分配與參數</th>
+                        <th style="width: 50%;">實務意義與模擬應用</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>NORM.INV(機率, 平均數, 標準差)</code></td>
+                        <td><strong>常態分配反函數</strong><br>（Normal Distribution）</td>
+                        <td>產生集中在平均數附近、偶爾出現極端大漲或大跌的模擬報酬率。累積機率（CDF）大於 <code>0.5</code> 偏多、小於 <code>0.5</code> 偏空；實作中常嵌入 <code>RAND()</code> 作為隨機機率。</td>
+                    </tr>
+                    <tr>
+                        <td><code>RAND()</code></td>
+                        <td><strong>0 至 1 連續均勻分配</strong></td>
+                        <td>產生介於 0 與 1 之間的隨機小數，代表每日市場多空情緒的隨機波動。</td>
+                    </tr>
+                    <tr>
+                        <td><code>RANDBETWEEN(最小值, 最大值)</code></td>
+                        <td><strong>離散均勻分配</strong><br>（Uniform Distribution）</td>
+                        <td>在指定範圍內等機率產生整數（如 <code>-10</code> 到 <code>2</code> 再除以 <code>100</code> 轉為百分比），適合模擬劇烈震盪或帶有明確方向性的趨勢區間。</td>
+                    </tr>
+                    <tr>
+                        <td><code>IF(條件, 真值, 假值)</code></td>
+                        <td><strong>邏輯條件判斷</strong></td>
+                        <td>用於偵測未來 60 個交易日中，當期年線是否小於前期年線（即「年線下彎」），只要單次路徑出現至少一次下彎即計為 <code>1</code> 次。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 三、三種情境假設（Case Study）設計架構 -->
+        <h2 class="section-title">三、未來 60 個交易日（一季）三種情境模擬架構</h2>
+        <div class="card">
+            <p>透過修改 Excel 參數並向右拖曳複製欄位（進行上百次蒙地卡羅路徑模擬），比較不同市場假設下的<strong>年線下彎機率</strong>：</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">模擬情境</th>
+                        <th style="width: 30%;">核心假設條件</th>
+                        <th style="width: 50%;">指令設定邏輯與經濟合理性檢驗</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>情境一：<br>最低點已過</strong></td>
+                        <td>波段低點（約跌幅 29%）已出現，未來 60 天不再破底。</td>
+                        <td>採用<strong>常態分配（<code>NORM.INV</code>）</strong>，設定正的平均日報酬率與約 3% 波動度。即便假設低點已過，模擬結果仍顯示約 18%～25% 機率出現年線下彎，取決於平均漲幅設定。</td>
+                    </tr>
+                    <tr>
+                        <td><strong>情境二：<br>跌幅擴大至 40%</strong></td>
+                        <td>最低點尚未到來，假設於<strong>第 30 天</strong>跌至 <strong>29,980 點</strong>（跌幅 40%），之後反彈。</td>
+                        <td>第 1～29 天採偏空<strong>均勻分配（<code>RANDBETWEEN</code>）</strong>向下模擬，第 30 天以後轉為偏多。<strong>注意合理性檢驗</strong>：需確認第 29 天模擬值與第 30 天固定低點銜接平順，避免出現單日暴漲數千點的不合理斷層。</td>
+                    </tr>
+                    <tr>
+                        <td><strong>情境三：<br>打第二隻腳</strong></td>
+                        <td>先回測支撐（假設<strong>第 20 天</strong>回跌至跌幅 27%、約 36,000 多點但不破前低），隨後緩步回升。</td>
+                        <td>第 20 天前採負平均數之<strong>常態分配</strong>模擬回測，第 20 天後採溫和偏多之 <strong><code>RANDBETWEEN</code></strong> 模擬緩漲（漲速較深跌反彈慢）。此情境下年線下彎機率約 10% 左右。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 四、本週作業操作步驟與繳交規範 -->
+        <h2 class="section-title">四、本週作業操作步驟與繳交規範</h2>
+        <div class="card">
+            <div class="callout info">
+                <strong>作業目標：</strong>至 iClass 下載「Excel 模擬數據」檔案，根據小組對台股未來 60 個交易日（一季）的走勢判斷，<strong>修改模擬指令與情境參數</strong>，計算出專屬的「年線下彎機率」並回傳 Excel 檔案。
+            </div>
+
+            <h3>📋 Excel 實作與修改四步驟</h3>
+            <ol>
+                <li><strong>建立小組專屬工作表</strong>：在 Excel 最前方新增一個工作表（Sheet），命名為<strong>「組別、學號、姓名」</strong>（例如：<code>第1組_412345678_王小明</code>），並將最終模擬摘要彙整於此。</li>
+                <li><strong>調整核心指令參數</strong>：依小組看多或看空立場，修改各情境工作表中的 <code>NORM.INV</code>（平均數、標準差）或 <code>RANDBETWEEN</code>（上下界）參數，以及反轉天數設定（例如將低點設於第 15 天或第 20 天）。</li>
+                <li><strong>向下填滿（60 天）與向右拖曳（多次模擬）</strong>：
+                    <ul>
+                        <li>修改公式後，務必先<strong>向下拉滿未來 60 個交易日</strong>（確保整條時間路徑更新）。</li>
+                        <li>接著選取整欄模擬路徑<strong>向右拖曳複製</strong>（建議模擬 100 次以上），系統將自動統計「模擬總次數」、「年線下彎次數」與「下彎機率」。</li>
+                    </ul>
+                </li>
+                <li><strong>檢視模擬合理性</strong>：檢查模擬出的指數路徑是否符合市場常識（例如避免無故單日跳空暴漲暴跌），必要時微調參數。</li>
+            </ol>
+
+            <div class="callout warn">
+                <strong>⚠️ 繳交格式與成績確認提醒：</strong>
+                <ul>
+                    <li><strong>檔案格式</strong>：請務必繳交<strong>修改後的 Excel 檔（.xlsx）</strong>，切勿繳交簡報或未修改之原檔。</li>
+                    <li><strong>組別代表上傳</strong>：<strong>每組僅需推派一位代表上傳一份檔案即可</strong>，請確認檔名與首頁工作表清楚標示組別、學號與姓名。</li>
+                    <li><strong>成績核對</strong>：先前作業分數已陸續登錄，若有漏登或分數誤植，請盡快向老師反映確認。</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer>
+            AI 與經濟研究報告 — 12/03 課程講義整理 &copy; 2026
+        </footer>
+    </div>
+</body>
+</html>
