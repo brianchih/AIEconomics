@@ -4,6 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI 與經濟研究報告 — 12/03 課程講義與 Excel 模擬實作指南</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <style>
         :root {
             --bg-body: #f8fafc;
@@ -121,6 +134,15 @@
             font-weight: 600;
         }
 
+        .formula-box {
+            background-color: var(--highlight-bg);
+            border-left: 3px solid var(--accent-color);
+            padding: 0.75rem 1rem;
+            margin: 0.6rem 0;
+            border-radius: 0 6px 6px 0;
+            overflow-x: auto;
+        }
+
         .callout {
             padding: 1rem 1.25rem;
             border-radius: 6px;
@@ -178,15 +200,6 @@
             font-weight: 600;
         }
     </style>
-    <!-- 2. 引入 MathJax 解決 LaTeX 數學公式渲染問題 -->
-    <script>
-      MathJax = {
-        tex: {
-          inlineMath: [['$', '$'], ['\\(', '\\)']],
-          displayMath: [['$$', '$$'], ['\\[', '\\]']]
-        }
-      };
-    </script>
 </head>
 <body>
     <div class="container">
@@ -204,9 +217,9 @@
                     <li><strong>趨勢扭轉關鍵</strong>：區分「反彈」與「回升」的核心在於是否<strong>突破下降趨勢的前波高點</strong>，並形成「高點越來越高、低點不破前低」的多頭結構。</li>
                     <li><strong>均線與扣抵值解析</strong>：
                         <ul>
-                            <li>目前台股已站上<strong>年線（240 日均線）</strong>，並突破<strong>月線（20 日均線）</strong>與下降趨勢線壓力。</li>
+                            <li>目前台股已站上<strong>年線（240 日均線，\(MA_{240}\)）</strong>，並突破<strong>月線（20 日均線，\(MA_{20}\)）</strong>與下降趨勢線壓力。</li>
                             <li><strong>月線扣抵值動態</strong>：未來一週之週一至週四因扣抵值較高，月線較難立即翻揚；待<strong>下週五過後</strong>扣抵低基期收盤價，月線上彎機率將大幅提升。</li>
-                            <li><strong>季線（60 日均線）</strong>目前仍處於下彎狀態，為中期上攻的主要反壓。</li>
+                            <li><strong>季線（60 日均線，\(MA_{60}\)）</strong>目前仍處於下彎狀態，為中期上攻的主要反壓。</li>
                         </ul>
                     </li>
                 </ul>
@@ -227,8 +240,18 @@
             <h3>1. 隨機漫步模型（Random Walk Model）</h3>
             <ul>
                 <li><strong>核心概念</strong>：時間序列中最基礎的隨機模型，認為未來股價指數的變動無法完全由歷史資料精準預測，而是由<strong>前期數值加上純粹的隨機衝擊（擾動項）</strong>所決定。</li>
-                <li><strong>無漂移項基本模型</strong>：$P_t = P_{t-1} + \varepsilon_t$（最佳點預測即為當期收盤價）。</li>
-                <li><strong>帶漂移項模型（Random Walk with Drift）</strong>：$P_t = c + P_{t-1} + \varepsilon_t$（常數項 $c$ 代表市場隱含的上升或下降趨勢）。</li>
+                <li>
+                    <strong>無漂移項基本模型</strong>（最佳點預測即為當期收盤價 \(\mathbb{E}_t[P_{t+1}] = P_t\)）：
+                    <div class="formula-box">$$P_t = P_{t-1} + \varepsilon_t, \quad \varepsilon_t \sim \text{i.i.d. }(0, \sigma^2)$$</div>
+                </li>
+                <li>
+                    <strong>帶漂移項模型（Random Walk with Drift）</strong>（常數項 \(c\) 代表市場隱含的上升或下降趨勢）：
+                    <div class="formula-box">$$P_t = c + P_{t-1} + \varepsilon_t$$</div>
+                </li>
+                <li>
+                    <strong>年線定義與下彎判別條件</strong>（以 240 個交易日收盤價平均計算年線 \(MA_{240, t}\)）：
+                    <div class="formula-box">$$MA_{240, t} = \frac{1}{240} \sum_{i=0}^{239} P_{t-i}, \qquad \text{年線下彎} \iff MA_{240, t} < MA_{240, t-1}$$</div>
+                </li>
             </ul>
         </div>
 
@@ -237,31 +260,31 @@
             <table>
                 <thead>
                     <tr>
-                        <th style="width: 26%;">Excel 函數指令</th>
+                        <th style="width: 28%;">Excel 函數指令</th>
                         <th style="width: 24%;">統計分配與參數</th>
-                        <th style="width: 50%;">實務意義與模擬應用</th>
+                        <th style="width: 48%;">實務意義與模擬應用</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td><code>NORM.INV(機率, 平均數, 標準差)</code></td>
-                        <td><strong>常態分配反函數</strong><br>（Normal Distribution）</td>
-                        <td>產生集中在平均數附近、偶爾出現極端大漲或大跌的模擬報酬率。累積機率（CDF）大於 <code>0.5</code> 偏多、小於 <code>0.5</code> 偏空；實作中常嵌入 <code>RAND()</code> 作為隨機機率。</td>
+                        <td><strong>常態分配反函數</strong><br>\(F^{-1}(p; \mu, \sigma)\)</td>
+                        <td>產生集中在平均數 \(\mu\) 附近、偶爾出現極端大漲或大跌的模擬數值。累積機率（CDF）\(p > 0.5\) 偏多、\(p < 0.5\) 偏空；實作中常以 <code>RAND()</code> 作為 \(p\)。</td>
                     </tr>
                     <tr>
                         <td><code>RAND()</code></td>
-                        <td><strong>0 至 1 連續均勻分配</strong></td>
-                        <td>產生介於 0 與 1 之間的隨機小數，代表每日市場多空情緒的隨機波動。</td>
+                        <td><strong>連續均勻分配</strong><br>\(U(0, 1)\)</td>
+                        <td>產生介於 \(0\) 與 \(1\) 之間的隨機小數，代表每日市場多空情緒的隨機累積機率抽樣。</td>
                     </tr>
                     <tr>
                         <td><code>RANDBETWEEN(最小值, 最大值)</code></td>
-                        <td><strong>離散均勻分配</strong><br>（Uniform Distribution）</td>
-                        <td>在指定範圍內等機率產生整數（如 <code>-10</code> 到 <code>2</code> 再除以 <code>100</code> 轉為百分比），適合模擬劇烈震盪或帶有明確方向性的趨勢區間。</td>
+                        <td><strong>離散均勻分配</strong><br>\(a, b \in \mathbb{Z}\)</td>
+                        <td>在指定整數範圍內等機率抽樣（例如 \([-10, 2]\) 再除以 \(100\) 轉為百分比），適合模擬高波動或具明確方向性的區間。</td>
                     </tr>
                     <tr>
                         <td><code>IF(條件, 真值, 假值)</code></td>
                         <td><strong>邏輯條件判斷</strong></td>
-                        <td>用於偵測未來 60 個交易日中，當期年線是否小於前期年線（即「年線下彎」），只要單次路徑出現至少一次下彎即計為 <code>1</code> 次。</td>
+                        <td>用於偵測未來 60 個交易日中是否出現 \(MA_{240, t} < MA_{240, t-1}\)；只要單次模擬路徑出現至少一次下彎即計為 \(1\) 次。</td>
                     </tr>
                 </tbody>
             </table>
@@ -270,7 +293,7 @@
         <!-- 三、三種情境假設（Case Study）設計架構 -->
         <h2 class="section-title">三、未來 60 個交易日（一季）三種情境模擬架構</h2>
         <div class="card">
-            <p>透過修改 Excel 參數並向右拖曳複製欄位（進行上百次蒙地卡羅路徑模擬），比較不同市場假設下的<strong>年線下彎機率</strong>：</p>
+            <p>透過修改 Excel 參數並向右拖曳複製欄位（進行 \(N\) 次蒙地卡羅路徑模擬，下彎機率為 \(\hat{p}_{\text{down}} = \frac{\text{下彎次數}}{N}\)），比較不同市場假設下的年線下彎風險：</p>
             <table>
                 <thead>
                     <tr>
@@ -283,17 +306,17 @@
                     <tr>
                         <td><strong>情境一：<br>最低點已過</strong></td>
                         <td>波段低點（約跌幅 29%）已出現，未來 60 天不再破底。</td>
-                        <td>採用<strong>常態分配（<code>NORM.INV</code>）</strong>，設定正的平均日報酬率與約 3% 波動度。即便假設低點已過，模擬結果仍顯示約 18%～25% 機率出現年線下彎，取決於平均漲幅設定。</td>
+                        <td>採用<strong>常態分配（<code>NORM.INV</code>）</strong>，設定正的平均日報酬率（\(\mu > 0\)）與約 \(\sigma = 3\%\) 波動度。即便假設低點已過，模擬結果仍顯示約 \(18\% \sim 25\%\) 機率出現年線下彎，取決於平均漲幅設定。</td>
                     </tr>
                     <tr>
                         <td><strong>情境二：<br>跌幅擴大至 40%</strong></td>
                         <td>最低點尚未到來，假設於<strong>第 30 天</strong>跌至 <strong>29,980 點</strong>（跌幅 40%），之後反彈。</td>
-                        <td>第 1～29 天採偏空<strong>均勻分配（<code>RANDBETWEEN</code>）</strong>向下模擬，第 30 天以後轉為偏多。<strong>注意合理性檢驗</strong>：需確認第 29 天模擬值與第 30 天固定低點銜接平順，避免出現單日暴漲數千點的不合理斷層。</td>
+                        <td>第 \(1 \sim 29\) 天採偏空<strong>均勻分配（<code>RANDBETWEEN</code>）</strong>向下模擬，第 \(30\) 天以後轉為偏多（如 \([-2\%, +3\%]\)）。<strong>注意合理性檢驗</strong>：需確認第 29 天模擬值與第 30 天固定低點銜接平順，避免出現單日暴漲數千點的不合理斷層。</td>
                     </tr>
                     <tr>
                         <td><strong>情境三：<br>打第二隻腳</strong></td>
                         <td>先回測支撐（假設<strong>第 20 天</strong>回跌至跌幅 27%、約 36,000 多點但不破前低），隨後緩步回升。</td>
-                        <td>第 20 天前採負平均數之<strong>常態分配</strong>模擬回測，第 20 天後採溫和偏多之 <strong><code>RANDBETWEEN</code></strong> 模擬緩漲（漲速較深跌反彈慢）。此情境下年線下彎機率約 10% 左右。</td>
+                        <td>第 \(20\) 天前採負平均數（如 \(-0.4\%\)）之<strong>常態分配</strong>模擬回測，第 \(20\) 天後採溫和偏多之 <strong><code>RANDBETWEEN</code></strong>（如 \([-2\%, +3.2\%]\)）模擬緩漲（漲速較深跌反彈慢）。此情境下年線下彎機率約 \(10\%\) 左右。</td>
                     </tr>
                 </tbody>
             </table>
@@ -309,11 +332,11 @@
             <h3>📋 Excel 實作與修改四步驟</h3>
             <ol>
                 <li><strong>建立小組專屬工作表</strong>：在 Excel 最前方新增一個工作表（Sheet），命名為<strong>「組別、學號、姓名」</strong>（例如：<code>第1組_412345678_王小明</code>），並將最終模擬摘要彙整於此。</li>
-                <li><strong>調整核心指令參數</strong>：依小組看多或看空立場，修改各情境工作表中的 <code>NORM.INV</code>（平均數、標準差）或 <code>RANDBETWEEN</code>（上下界）參數，以及反轉天數設定（例如將低點設於第 15 天或第 20 天）。</li>
+                <li><strong>調整核心指令參數</strong>：依小組看多或看空立場，修改各情境工作表中的 <code>NORM.INV</code>（平均數 \(\mu\)、標準差 \(\sigma\)）或 <code>RANDBETWEEN</code>（上下界）參數，以及反轉天數設定（例如將低點設於第 15 天或第 20 天）。</li>
                 <li><strong>向下填滿（60 天）與向右拖曳（多次模擬）</strong>：
                     <ul>
                         <li>修改公式後，務必先<strong>向下拉滿未來 60 個交易日</strong>（確保整條時間路徑更新）。</li>
-                        <li>接著選取整欄模擬路徑<strong>向右拖曳複製</strong>（建議模擬 100 次以上），系統將自動統計「模擬總次數」、「年線下彎次數」與「下彎機率」。</li>
+                        <li>接著選取整欄模擬路徑<strong>向右拖曳複製</strong>（建議模擬 \(N \ge 100\) 次），系統將自動統計「模擬總次數」、「年線下彎次數」與「下彎機率」。</li>
                     </ul>
                 </li>
                 <li><strong>檢視模擬合理性</strong>：檢查模擬出的指數路徑是否符合市場常識（例如避免無故單日跳空暴漲暴跌），必要時微調參數。</li>
