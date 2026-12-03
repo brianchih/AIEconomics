@@ -178,6 +178,15 @@
             font-weight: 600;
         }
     </style>
+    <!-- 2. 引入 MathJax 解決 LaTeX 數學公式渲染問題 -->
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']]
+        }
+      };
+    </script>
 </head>
 <body>
     <div class="container">
