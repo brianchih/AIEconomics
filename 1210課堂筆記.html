@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 與經濟研究報告 — 12/10 課程講義與期末發表指南</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary-color: #1e3a8a;
+            --accent-color: #2563eb;
+            --highlight-bg: #f1f5f9;
+            --warn-bg: #fef2f2;
+            --warn-border: #fecaca;
+            --warn-text: #991b1b;
+            --info-bg: #eff6ff;
+            --info-border: #bfdbfe;
+            --info-text: #1e40af;
+            --code-bg: #f1f5f9;
+            --code-text: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 2.5rem 1rem;
+            line-height: 1.75;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin: 2.2rem 0 1rem 0;
+            padding-left: 12px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card p, .card li {
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        ul, ol {
+            padding-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        strong {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        code {
+            background-color: var(--code-bg);
+            color: var(--accent-color);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .formula-box {
+            background-color: var(--highlight-bg);
+            border-left: 3px solid var(--accent-color);
+            padding: 0.75rem 1rem;
+            margin: 0.6rem 0;
+            border-radius: 0 6px 6px 0;
+            overflow-x: auto;
+        }
+
+        .callout {
+            padding: 1rem 1.25rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            font-size: 0.92rem;
+        }
+
+        .callout.warn {
+            background-color: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .callout.info {
+            background-color: var(--info-bg);
+            border: 1px solid var(--info-border);
+            color: var(--info-text);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.25rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin-top: 0.75rem;
+        }
+
+        th, td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--highlight-bg);
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI 與經濟研究報告 — 12/10 課程講義與期末發表指南</h1>
+            <p>跨國技術面比較、2027 台灣 AI 供應鏈 EPS 結構性風險與期末成果發表規範</p>
+        </header>
+
+        <!-- 一、國際股市與台股盤勢技術面比較 -->
+        <h2 class="section-title">一、國際股市與台股盤勢技術面比較</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h3>🌏 韓股（KOSPI）與日股趨勢判讀</h3>
+                <ul>
+                    <li><strong>趨勢反轉（Trend Reversal）定義</strong>：不僅突破下降趨勢線，更須滿足多頭結構條件——<strong>高點突破前波高點（\(H_2 > H_1\)）</strong>且<strong>回檔低點高於前波低點（\(L_2 > L_1\)）</strong>。</li>
+                    <li><strong>韓股技術面表現</strong>：受惠於 GPU 與 HBM 記憶體題材支撐，KOSPI 指數已出現突破前波高點與底部墊高的趨勢扭轉跡象（雖仍待確認，但結構相對強勢）。</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>📉 台股（TAIEX）量價與均線結構</h3>
+                <ul>
+                    <li><strong>第三次跌破年線考驗</strong>：台股經歷「跌破—反彈—再跌破」的震盪格局，目前面臨<strong>第三次跌破年線（\(MA_{240}\)）</strong>的關鍵測試。</li>
+                    <li><strong>長上影線與量能不足</strong>：早盤衝高後遭賣壓壓回留下長上影線，且整體成交量萎縮；在未能有效突破前波高點前，中期仍屬空頭或弱勢整理格局。</li>
+                    <li><strong>年線下彎判別條件</strong>（若成立則轉為長空趨勢）：
+                        <div class="formula-box">$$MA_{240, t} = \frac{1}{240} \sum_{i=0}^{239} P_{t-i}, \qquad \text{年線下彎} \iff MA_{240, t} < MA_{240, t-1}$$</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>⚖️ 總體經濟與投資心理：預期落差與「踏空風險」</h3>
+            <ul>
+                <li><strong>總經事件與預期落差</strong>：聯準會（Fed）利率決策雖符合降息一碼預期，但點陣圖（Dot Plot）立場偏鷹派，壓抑股市估值表現；此外，台灣央行理監事會議與台指期結算（外資空單水位）皆為短期關鍵變數。</li>
+                <li><strong>基本面與預期的拔河</strong>：如 Oracle、Broadcom（博通）等企業當期財報表現穩健，但市場交易的是對未來成長放緩的悲觀預期。</li>
+                <li><strong>空頭思維下的「踏空風險」</strong>：若因過度看空而完全空手，當市場實際走勢與預期相反並連續上漲（例如先漲 \(10\%\)、再漲 \(20\% \sim 30\%\)）時，投資人往往因不敢追高而錯失整段波段漲幅。</li>
+            </ul>
+        </div>
+
+        <!-- 二、專題深度分析：2027 年台灣 AI 供應鏈 EPS 展望 -->
+        <h2 class="section-title">二、專題深度分析：2027 年台灣 AI 供應鏈 EPS 展望</h2>
+        <div class="card">
+            <h3>1. 核心爭議：2027 年是否會出現「戴維斯雙殺」？</h3>
+            <p>市場普遍認同 2028 年 AI 成長動能可能趨緩，但目前最大的分歧在於 <strong>2027 年企業獲利（EPS）是否會提前下修</strong>（若 EPS 下修搭配本益比收縮，即形成「戴維斯雙殺」，\(P = \text{EPS} \times \text{PE}\)）。</p>
+            <div class="formula-box">$$\Delta P \approx (\Delta \text{EPS} \times \text{PE}) + (\text{EPS} \times \Delta \text{PE}) \quad \Longrightarrow \quad \text{獲利與估值同步下修即為「戴維斯雙殺」}$$</div>
+            <ul>
+                <li><strong>關鍵觀察時點（2027 年初）</strong>：
+                    <ol>
+                        <li><strong>1 月中下旬</strong>：<strong>台積電法說會</strong>（公布 2027 年資本支出與先進製程需求展望）。</li>
+                        <li><strong>1 月底至 2 月初</strong>：<strong>北美四大 CSP 廠</strong>（Microsoft、Google、Meta、Amazon）財報與法說會，確認雲端資本支出（CapEx）是否下修或僅為成長降速。</li>
+                    </ol>
+                </li>
+                <li><strong>整體結構預估（AI 彙整分析）</strong>：預估約 <strong>\(30\%\) 的高風險廠商</strong>面臨 2027 年 EPS 下修壓力，其餘 <strong>\(70\%\) 的核心供應鏈</strong>獲利仍維持穩健（唯成長率可能放緩）。</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>2. 2027 年 AI 供應鏈多空因素對照表</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 18%;">分析面向</th>
+                        <th style="width: 41%;">利多支撐（Bullish Factors）</th>
+                        <th style="width: 41%;">利空與結構性風險（Bearish Risks）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>晶片架構與<br>算力需求</strong></td>
+                        <td><strong>客製化 ASIC 晶片爆發</strong>：推論（Inference）需求崛起，帶動聯發科、創意、世芯-KY 等 ASIC 設計服務廠成長，且最終仍高度仰賴台積電先進製程代工。</td>
+                        <td><strong>GPU 成長率放緩</strong>：Anthropic 等模型崛起加速 ASIC 替代部分訓練與推論算力，可能稀釋傳統 GPU 供應鏈的高成長動能。</td>
+                    </tr>
+                    <tr>
+                        <td><strong>雲端客戶與<br>訂單能見度</strong></td>
+                        <td><strong>四大 CSP 訂單能見度高</strong>：從財報與供應鏈追蹤確認，2027 年上半年先進封裝與四大 CSP 核心伺服器訂單仍維持供不應求。</td>
+                        <td><strong>二線 NeoCloud 財務與砍單風險</strong>：如 CoreWeave 等中小型新雲端業者採高槓桿融資擴張，若巨頭縮減算力外包，承接二線訂單的 ODM 廠恐面臨產能過剩與砍單。</td>
+                    </tr>
+                    <tr>
+                        <td><strong>商業變現與<br>地緣政策</strong></td>
+                        <td><strong>海外設廠具關稅豁免優勢</strong>：網通、電源、散熱等零組件廠若已赴美國設廠，可有效規避貿易關稅衝擊。</td>
+                        <td><strong>終端變現天花板與出口管制</strong>：OpenAI 營收成長出現停滯跡象；美國擴大東南亞（星、馬）AI 伺服器出口管制與供應鏈交付調查，外加資料中心缺電與缺工瓶頸。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 三、期末成果發表會完整規範與本週作業 -->
+        <h2 class="section-title">三、期末成果發表會完整規範與本週作業</h2>
+        <div class="card">
+            <h3>1. 期末發表時程與呈現規定（佔學期總成績 40%）</h3>
+            <ul>
+                <li><strong>發表日期（連續三週）</strong>：<strong>12 月 17 日</strong>（下週）、<strong>12 月 24 日</strong>、<strong>12 月 31 日</strong>。</li>
+                <li><strong>報告形式與頁數</strong>：採用 <strong>16:9 網頁形式</strong>呈現（將網頁連結上傳至 iClass 成果發表單元；為避免權限無法開啟，建議同步上傳備份檔案）。頁面結構為<strong>「1 頁首頁（主題 + 組員名單）＋ 5 頁研究內容頁面」</strong>（共 6 頁）。</li>
+                <li><strong>報告人員與時間控制</strong>：<strong>每組僅推派 1 位代表上台報告（不用抽籤）</strong>，報告時間為 <strong>12 分鐘</strong>（報告過程中不打斷，結束後統一提問）。</li>
+                <li><strong>研究主題選擇</strong>：可自由選擇感興趣的<strong>經濟指標或金融標的</strong>（如台股大盤年線下彎、CPI 通膨率、實質有效匯率、GDP 或個股預測等）。</li>
+            </ul>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 24%;">分組報告日期</th>
+                        <th style="width: 76%;">已登記上台報告組別（暫定名單，依課堂最終確認為準）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>12 月 17 日（下週）</strong></td>
+                        <td>第 2 組、第 3 組、第 4 組、第 5 組、第 9 組、第 13 組</td>
+                    </tr>
+                    <tr>
+                        <td><strong>12 月 24 日（下下週）</strong></td>
+                        <td>第 6 組、第 7 組、第 10 組、第 14 組、第 16 組、第 18 組、第 19 組</td>
+                    </tr>
+                    <tr>
+                        <td><strong>12 月 31 日（第三週）</strong></td>
+                        <td>其餘尚未報告之組別</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>2. 報告內容「五大必備核心項目」與評分標準</h3>
+            <p>所有組別的網頁簡報與口頭報告<strong>必須完整涵蓋以下五項要素</strong>（缺漏將直接扣分；五項皆清楚說明即具 60 分基本盤，再依簡報質感、邏輯條理、口語流暢度與時間掌控往上加分）：</p>
+            <ol>
+                <li><strong>AI 的觀點與分析</strong>：呈現 AI 針對該經濟指標或市場趨勢的彙整看法與正反論據。</li>
+                <li><strong>小組自己的核心觀點</strong>：明確提出組員獨立思考後的立場與判斷，不能只照唸 AI 答案。</li>
+                <li><strong>已公布數據與市場預期的落差</strong>：檢視最新公布的實際數據（或財報、指標點位）與原先市場預期的差異，並分析近期重大事件（如央行利率決策、台指期結算等）的影響。</li>
+                <li><strong>一種清晰的預測方法與邏輯推理</strong>：選用<strong>一種</strong>具體且組員能完全掌握的預測方式（例如 Excel 隨機漫步模擬或數據推理，切勿使用連自己都無法解釋的複雜計量模型），提出有數據支持的完整推論過程。</li>
+                <li><strong>明確的預測結論與風險檢驗</strong>：給出具體的預測結果（例如預測下週或未來一季的走勢方向）以及可能使預測失效的關鍵風險變數。</li>
+            </ol>
+
+            <div class="callout info">
+                <strong>📌 本週（12/10）課堂隨堂作業要求：</strong>
+                <ul>
+                    <li><strong>作業主題</strong>：比照期末發表格式（1 頁首頁含組員名單 ＋ 16:9 網頁形式，包含上述五大分析項目），探討<strong>「未來 60 天台股加權指數年線是否會下彎？」</strong>（可使用 iClass 更新至最新交易日之證交所數據進行 Excel 模擬）。</li>
+                    <li><strong>繳交方式</strong>：<strong>每組推派 1 位代表</strong>上傳網頁連結（或檔案）至 iClass 指定作業區，務必確認開啟檢視權限。</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer>
+            AI 與經濟研究報告 — 12/10 課程講義整理 &copy; 2026
+        </footer>
+    </div>
+</body>
+</html>
