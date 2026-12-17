@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 與經濟研究報告 — 12/17 小組期末報告與課堂紀錄</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary-color: #1e3a8a;
+            --accent-color: #2563eb;
+            --highlight-bg: #f1f5f9;
+            --warn-bg: #fef2f2;
+            --warn-border: #fecaca;
+            --warn-text: #991b1b;
+            --info-bg: #eff6ff;
+            --info-border: #bfdbfe;
+            --info-text: #1e40af;
+            --code-bg: #f1f5f9;
+            --code-text: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 2.5rem 1rem;
+            line-height: 1.75;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin: 2.2rem 0 1rem 0;
+            padding-left: 12px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card p, .card li {
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        ul, ol {
+            padding-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        strong {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        code {
+            background-color: var(--code-bg);
+            color: var(--accent-color);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .formula-box {
+            background-color: var(--highlight-bg);
+            border-left: 3px solid var(--accent-color);
+            padding: 0.75rem 1rem;
+            margin: 0.6rem 0;
+            border-radius: 0 6px 6px 0;
+            overflow-x: auto;
+        }
+
+        .callout {
+            padding: 1rem 1.25rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            font-size: 0.92rem;
+        }
+
+        .callout.warn {
+            background-color: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .callout.info {
+            background-color: var(--info-bg);
+            border: 1px solid var(--info-border);
+            color: var(--info-text);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin-top: 0.75rem;
+        }
+
+        th, td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: var(--highlight-bg);
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI 與經濟研究報告 — 12/17 小組期末報告與課堂紀錄</h1>
+            <p>課堂互評與出席規範｜第 13、2、9、3、4、15 組報告重點整理與教師講評回饋</p>
+        </header>
+
+        <!-- 一、課堂互評、出席與評分規範 -->
+        <h2 class="section-title">一、課堂互評、出席與評分規範</h2>
+        <div class="card">
+            <h3>📋 iClass 互評機制與出席計分</h3>
+            <ul>
+                <li><strong>互評代替點名</strong>：今日不另行點名，請未上台同學專心聆聽並至 <strong>iClass</strong> 填寫互評表單，輸入個人資料、組別與被評小組，給予 <strong>1 至 5 顆星</strong>評分（5 顆星最佳、1 顆星最差）。</li>
+                <li><strong>出席與加分規則</strong>：互評紀錄即作為當日出席成績（亦可彌補先前缺席紀錄）；若同學互評分數與老師評分接近可獲額外加分，隨意亂評且差距過大則不予加分。</li>
+                <li><strong>報告與講評重點</strong>：每組約 12 分鐘，報告後由老師針對架構完整性（五大項目）、數據邏輯與簡報視覺呈現提出講評。</li>
+            </ul>
+        </div>
+
+        <!-- 二、各組報告內容與教師講評紀錄 -->
+        <h2 class="section-title">二、各組報告內容與教師講評紀錄（依序：13、2、9、3、4、15 組）</h2>
+
+        <!-- 第 13 組 -->
+        <div class="card">
+            <h3>1. 第 13 組：未來 60 天台股加權指數與年線（\(MA_{240}\)）走勢分析</h3>
+            <ul>
+                <li><strong>核心觀點與數據觀察</strong>：認為未來 60 天台股指數可能維持震盪或溫和上行，年線未必立即下彎；以 12 月 11 日收盤為例，加權指數約 \(36,840\) 點（單日下跌約 \(5.31\%\)），低於 20 日均線（\(39,424\) 點）與 240 日均線（約 \(40,146\) 點，差距約 \(8.3\%\)）。</li>
+                <li><strong>扣底基期與預期落差</strong>：年線方向取決於新進收盤價與 240 日前扣底舊價之大小；近期 2025 年 12 月中至 2026 年 1 月中基期相對偏低，尚具支撐，但 2027 年初起扣底較高基期時下彎風險上升。美國 11 月 CPI 年增率與核心 CPI 年增率皆符合市場預期，顯示重挫主要受利率、估值與外資籌碼面交互影響。</li>
+                <li><strong>預測方法與情境推演</strong>：採 240 日均線逐日扣底模擬模型，設定 12 月 14 日起算 60 天（約 40 個交易日）之三種情境：
+                    <ul>
+                        <li><strong>一般情境</strong>：先跌後彈至整理區，指數逐步收復 \(39,500\) 點，年線先升後趨平。</li>
+                        <li><strong>保守情境</strong>：弱勢震盪、反彈受制於均線與外資偏空賣壓，短期扣底未轉高前續呈整理。</li>
+                        <li><strong>風險情境</strong>：若跌破 \(35,000\) 點且新進收盤價持續低於扣底舊價，年線將持續下彎。</li>
+                    </ul>
+                </li>
+                <li><strong>教師講評</strong>：肯定對 12 月 18 日點位區間（約 \(38,000\) 點水準）之觀察貼近實際，但提醒第一頁與後續內容應妥善歸納整合、補充 AI 泡沫相關事件論述、提升口頭數字說明清晰度，並增加圖表等視覺化呈現。</li>
+            </ul>
+        </div>
+
+        <!-- 第 2 組 -->
+        <div class="card">
+            <h3>2. 第 2 組：臺灣消費者物價指數（CPI）年增率分析與 12 月預測</h3>
+            <ul>
+                <li><strong>當期數據與結構特徵</strong>：主計處於 12 月 8 日公布 11 月 CPI 年增率為 <strong>\(2.53\%\)</strong>（連續 7 個月高於 \(2\%\) 通膨警戒線）；核心 CPI 年增率為 <strong>\(2.31\%\)</strong>，但月增率僅 \(0.03\%\)（核心 CPI 月減 \(0.1\%\)），呈現「年增偏高、月動能溫和」；交通通訊與教養娛樂類漲幅較顯著。</li>
+                <li><strong>AI 觀點 vs. 小組觀點</strong>：AI 側重油料費與機票等能源運輸成本推升及服務類黏性，認為月動能溫和、壓力可控；小組從學生生活體驗出發，指出外食年增率（\(3.16\%\)）與教養及設備等漲幅（\(9.84\%\)）最有感，且外食價格具僵固性、不易回落，並觀察到高所得與低所得家庭消費結構之 K 型分化。</li>
+                <li><strong>預期落差與預測方法</strong>：11 月實際 CPI 年增率 \(2.53\%\) 高於市場預期 \(2.4\%\) 約 \(0.13\) 個百分點，主因颱風遞延效應、燃油附加費與機場服務費調漲、記憶體漲價傳導及基期因素。採用「確認起點 → 找出基期 → 估計本月月增率（拆解常態與節慶特殊因素） → 驗證」步驟，預測 12 月 CPI 年增率約 <strong>\(2.44\%\)</strong>（預測區間 <strong>\(2.35\% \sim 2.55\%\)</strong>）。</li>
+                <li><strong>教師講評</strong>：整體結構清楚、易於理解；建議最後一頁結語展現更充分的自信，並釐清本波通膨以供給面成本推升為主、AI 對物價與產業多屬供給面影響。</li>
+            </ul>
+        </div>
+
+        <!-- 第 9 組 -->
+        <div class="card">
+            <h3>3. 第 9 組：臺灣加權股價指數分析與下週走勢預測</h3>
+            <ul>
+                <li><strong>盤勢與預期落差</strong>：AI 指出 11 月初至 12 月中旬台股震盪劇烈，受美股科技與 AI 疑慮、外資與投信賣超及大型權值股影響，整體仍處弱勢整理。小組統計區間跌幅（如 11 月 2 日至 12 月 16 日整體下跌約 \(19.7\%\)，12 月 9 日至 16 日累計跌幅約 \(4.56\%\)），高於原先反彈整理預期，主因低估外資賣壓、國際利空與權值股偏弱，並提醒留意 \(35,000\) 點支撐與 \(37,000\) 點關卡。</li>
+                <li><strong>雙均線預測模型與情境</strong>：以 5 日均線（\(MA_5\)）觀察短線動能、20 日均線（\(MA_{20}\)）觀察月線中期趨勢與乖離率。預測 12 月 21 日至 24 日走勢如下：
+                    <ul>
+                        <li><strong>樂觀情境（機率 \(25\%\)）</strong>：放量站穩 \(MA_5\)，區間約 \(37,800 \sim 38,800\) 點。</li>
+                        <li><strong>中性情境（機率 \(55\%\)）</strong>：短線跌深乖離修正與均線反壓拉鋸，區間震盪約 \(36,200 \sim 37,300\) 點。</li>
+                        <li><strong>悲觀情境（機率 \(20\%\)）</strong>：跌破前低與 \(MA_5\) 轉弱，區間約 \(35,000 \sim 36,200\) 點。</li>
+                    </ul>
+                </li>
+                <li><strong>教師講評</strong>：報告整體條理尚可、易於聽懂；提醒關鍵價位說明應搭配 K 線與成交量圖表更直觀，且情境機率（如中性 \(55\%\)）與均線選擇背後應有自主推論與理由，避免僅依賴 AI 給定數字。</li>
+            </ul>
+        </div>
+
+        <!-- 第 3 組 -->
+        <div class="card">
+            <h3>4. 第 3 組：台積電月營收表現與 12 月營收預測</h3>
+            <ul>
+                <li><strong>營收表現與「殺本益比」概念</strong>：台積電 11 月營收約 \(5,619\) 億元，年增 \(63.5\%\)、月減 \(4.3\%\)（10 月基期高，屬正常波動），1 至 11 月累計營收突破 \(5\) 兆元。小組以數值範例說明「殺本益比」：當市場調降本益比倍數（\(PE\)）時，即便每股盈餘（\(	ext{EPS}\)）成長，股價仍可能下跌（\(P = 	ext{EPS} 	imes 	ext{PE}\)），同時剖析科技業高額資本支出（CapEx）與未來回收能力的關聯。</li>
+                <li><strong>猜測反推法預測 12 月營收</strong>：以台積電第四季財測中位數換算新臺幣區間，扣除已知 10 月與 11 月營收後反推 12 月可能區間，再考量年底拉貨與美元兌新臺幣匯率換算影響，假設 12 月營收較 11 月增加約 \(1.6\%\)，預測約 <strong>\(5,710\) 億元</strong>（區間約 <strong>\(5,620 \sim 5,780\) 億元</strong>）。</li>
+                <li><strong>教師講評</strong>：報告超時將被扣分；研究主軸為「營收預測」，股價走勢與本益比討論屬額外延伸，應聚焦主軸；簡報字體過小需放大修正，且既然第四季財測與前兩月營收已公布，推算邏輯可更精簡清晰，若進一步深化則可加入產業別與資本支出分析。</li>
+            </ul>
+        </div>
+
+        <!-- 第 4 組 -->
+        <div class="card">
+            <h3>5. 第 4 組：臺灣 CPI 走勢、個人體感通膨與 12 月預測</h3>
+            <ul>
+                <li><strong>體感通膨與權重比較</strong>：比較官方 CPI 權重與學生族群生活結構（如外食、租屋比重差異），並製作互動式模擬調整指標觀察體感通膨變化，指出外食與旅遊服務價格上漲後不易回落。</li>
+                <li><strong>預期落差與 12 月預測</strong>：分析 9 月至 11 月實際 CPI 與市場預期差異，拆解外食、房租、機票等推升項與能源等拉低項之貢獻變化，並考量年底聚餐、旅遊旺季與油價走勢進行彈性調整，基準預測 12 月 CPI 約 <strong>\(2.56\%\)</strong>。</li>
+                <li><strong>教師講評</strong>：指出學生樣本與個人體感觀察雖具生活感，但對預測「臺灣整體 CPI」幫助有限，且以學生角度推論整體 CPI 易有以偏概全之虞，相關權重與數據仍須查證並修正。</li>
+            </ul>
+        </div>
+
+        <!-- 第 15 組 -->
+        <div class="card">
+            <h3>6. 第 15 組：美國 11 月 CPI 數據解讀與 12 月通膨走勢預測</h3>
+            <ul>
+                <li><strong>11 月數據、基期效應與高利率兩難</strong>：美國 11 月整體 CPI 月增率為 \(-0.18\%\)、年增率為 \(3.78\%\)，核心 CPI 月增率為 \(0.28\%\)、年增率上升至 \(2.98\%\)。AI 指出能源下跌緩解整體通膨，但住房與外食成本仍升，且聯準會利率決策與高利率環境（如 10 年期公債殖利率 \(5.01\%\)、30 年期房貸利率 \(7.23\%\)）壓抑美股科技股表現。小組補充「基期效應」（含 2025 年政府關門造成部分資料缺漏之影響），並指出核心 CPI 月增率由 \(0.38\%\) 降至 \(0.28\%\) 顯示短期漲速趨緩，但高利率使經濟面臨通膨與成長兩難。</li>
+                <li><strong>預期落差與加權預測法</strong>：對照道瓊調查預期，多數數據大致符合預期，核心 CPI 月增率低於部分調查預期；美股下跌反映市場對聯準會貨幣政策與核心服務黏性之擔憂。採用「取得各分項權重 → 以即時先行指標推估 12 月各分項月增率 → 加權加總得整體月增率（\(\Delta 	ext{CPI}_{	ext{MoM}, 12	ext{月}}\)） → 基期替換換算年增率」：
+                    <div class="formula-box">$$	ext{CPI}_{	ext{YoY}, 12	ext{月}} pprox 	ext{CPI}_{	ext{YoY}, 11	ext{月}} + \widehat{\pi}_{	ext{MoM}, 12	ext{月}} - \pi_{	ext{MoM}, 12	ext{月(去年)}}$$</div>
+                </li>
+                <li><strong>結論與教師講評</strong>：結論認為整體通膨可能降溫，但若核心通膨未明顯改善，聯準會仍將維持較高利率一段時間。教師肯定其分析架構與加權邏輯，但指出簡報文字過密、字體太小，單看簡報不及格須修正；另對年增率由 \(3.7\%\) 降至 \(3.5\%\) 之算式與數值變動提出檢核提醒，請組員回去再行確認。</li>
+            </ul>
+        </div>
+
+        <div class="callout info">
+            <strong>📌 課堂總結提醒：</strong>後續報告組別請務必緊扣<strong>五大核心架構</strong>（AI 觀點、小組觀點、預期落差、預測方法與邏輯、預測結論與風險），控制報告時間，並確保簡報版面精簡、字體清晰且數據推演前後一致。
+        </div>
+
+        <footer>
+            AI 與經濟研究報告 — 12/17 小組報告與課堂紀錄整理 &copy; 2026
+        </footer>
+    </div>
+</body>
+</html>
