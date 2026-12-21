@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小組報告連結即時監控儀表板</title>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary-color: #1e3a8a;
+            --accent-color: #2563eb;
+            --highlight-bg: #f1f5f9;
+            --success-bg: #ecfdf5;
+            --success-text: #047857;
+            --success-border: #a7f3d0;
+            --warn-bg: #fffbeb;
+            --warn-text: #b45309;
+            --warn-border: #fde68a;
+            --badge-github-bg: #e0f2fe;
+            --badge-github-text: #0369a1;
+            --badge-canva-bg: #f3e8ff;
+            --badge-canva-text: #7e22ce;
+            --badge-google-bg: #fef3c7;
+            --badge-google-text: #b45309;
+            --badge-other-bg: #f1f5f9;
+            --badge-other-text: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 2rem 1rem 3rem;
+            line-height: 1.65;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.75rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1.25rem;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.85rem 1.2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            border: 1px solid transparent;
+        }
+
+        .status-pill.live {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: var(--success-border);
+        }
+
+        .status-pill.fallback {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            border-color: var(--warn-border);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            display: inline-block;
+        }
+
+        .status-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        button, .btn-link {
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        button:hover, .btn-link:hover {
+            background: var(--highlight-bg);
+            border-color: #cbd5e1;
+        }
+
+        button.primary {
+            background: var(--accent-color);
+            color: #ffffff;
+            border-color: var(--accent-color);
+        }
+
+        button.primary:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.15rem 1.25rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .kpi-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        .kpi-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+            max-width: 380px;
+            padding: 0.5rem 0.85rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .toggle-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.93rem;
+        }
+
+        th, td {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: var(--highlight-bg);
+            color: var(--primary-color);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr.highlight-new {
+            background-color: #eff6ff;
+        }
+
+        .group-tag {
+            display: inline-block;
+            font-weight: 800;
+            color: var(--primary-color);
+            background: #e0e7ff;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge.github { background: var(--badge-github-bg); color: var(--badge-github-text); }
+        .badge.canva { background: var(--badge-canva-bg); color: var(--badge-canva-text); }
+        .badge.google { background: var(--badge-google-bg); color: var(--badge-google-text); }
+        .badge.other { background: var(--badge-other-bg); color: var(--badge-other-text); }
+
+        .badge.version {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            margin-left: 0.35rem;
+        }
+
+        .link-cell a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .link-cell a:hover {
+            text-decoration: underline;
+        }
+
+        .history-btn {
+            font-size: 0.78rem;
+            padding: 0.2rem 0.55rem;
+            margin-top: 0.35rem;
+            color: var(--text-muted);
+        }
+
+        .history-list {
+            margin-top: 0.45rem;
+            padding: 0.5rem 0.75rem;
+            background: var(--highlight-bg);
+            border-radius: 6px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .history-list div {
+            margin-bottom: 0.25rem;
+        }
+
+        .history-list div:last-child {
+            margin-bottom: 0;
+        }
+
+        .note-text {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: var(--text-muted);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>小組報告連結即時監控儀表板</h1>
+            <p>自動讀取 Google 試算表更新內容，依組別順序顯示各組「最新版」報告連結與提交紀錄</p>
+        </header>
+
+        <div class="status-bar">
+            <div class="status-left">
+                <span id="statusPill" class="status-pill live">
+                    <span class="status-dot"></span>
+                    <span id="statusText">初始化中...</span>
+                </span>
+                <span id="lastCheckedText" style="color: var(--text-muted); font-size: 0.85rem;">尚未同步</span>
+            </div>
+            <div class="status-right">
+                <label class="toggle-wrap">
+                    <input type="checkbox" id="autoRefreshToggle" checked>
+                    每 60 秒自動監控
+                </label>
+                <button class="primary" id="refreshBtn" onclick="fetchSheetData()">立即同步更新</button>
+                <a class="btn-link" href="https://docs.google.com/spreadsheets/d/1MtucikgimofEzhDYdPJeu-R-1jhMGL8nVfhwpYuHBU0/edit?usp=drivesdk" target="_blank" rel="noopener noreferrer">開啟原始試算表</a>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">已繳交組數（去重後）</div>
+                <div class="kpi-value" id="kpiGroups">0</div>
+                <div class="kpi-sub">依組別編號由小到大排序</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">總提交紀錄筆數</div>
+                <div class="kpi-value" id="kpiTotal">0</div>
+                <div class="kpi-sub">包含歷史重複繳交版本</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">最新更新組別</div>
+                <div class="kpi-value" id="kpiLatestGroup">—</div>
+                <div class="kpi-sub" id="kpiLatestTime">—</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="searchInput" class="search-input" placeholder="搜尋組別（例如 04、15）、網址或備註..." oninput="renderTable()">
+            <span id="filterCount" style="font-size: 0.86rem; color: var(--text-muted); font-weight: 600;"></span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 110px;">組別</th>
+                        <th style="width: 120px;">平台類型</th>
+                        <th>最新版作品連結</th>
+                        <th style="width: 200px;">最新更新時間</th>
+                        <th style="width: 180px;">其他問題或補充</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="5" class="empty-state">資料載入中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            提示：若瀏覽器離線或試算表未開啟「知道連結的使用者皆可檢視」，頁面會自動顯示內建快照資料並提示狀態。
+        </footer>
+    </div>
+
+    <script>
+        const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1MtucikgimofEzhDYdPJeu-R-1jhMGL8nVfhwpYuHBU0/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent("表單回覆 1");
+
+        // 內建快照資料（當無法即時連線至 Google 試算表時作為備援顯示）
+        const FALLBACK_ROWS = [
+            { timestamp: "2026/12/14 下午 10:26:18", group: "第04組", url: "https://cooper101157.github.io/AI-/", note: "" },
+            { timestamp: "2026/12/16 下午 3:23:29", group: "第15組", url: "https://siher67.github.io/15-USA-CPI/", note: "" },
+            { timestamp: "2026/12/16 下午 11:12:43", group: "第02組", url: "https://rubychennnn.github.io/TKU-AI/", note: "" },
+            { timestamp: "2026/12/17 上午 1:39:35", group: "第09組", url: "https://canva.link/qoeibm7gysgczmm", note: "" },
+            { timestamp: "2026/12/17 上午 9:11:41", group: "第03組", url: "https://a0975949291-svg.github.io/12-12tsmc11-/", note: "無" },
+            { timestamp: "2026/12/17 下午 1:11:45", group: "第13組", url: "https://docs.google.com/presentation/d/1plbo1UhzthGJlYp4lwIqQFJ4I-a_UMxn/edit?usp=drivesdk&ouid=108832384843021581692&rtpof=true&sd=true", note: "" },
+            { timestamp: "2026/12/18 下午 9:21:25", group: "第16組", url: "https://canva.link/zfanpdpyur8hgzm", note: "" },
+            { timestamp: "2026/12/21 下午 6:25:34", group: "第19組", url: "https://nini931214.github.io/REER-Group19/", note: "" }
+        ];
+
+        let rawRows = [...FALLBACK_ROWS];
+        let groupedData = [];
+        let autoTimer = null;
+
+        // 解析 CSV（支援引號內逗號與換行）
+        function parseCSV(text) {
+            const rows = [];
+            let currentRow = [];
+            let currentVal = "";
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const next = text[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') {
+                        currentVal += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentVal += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        currentRow.push(currentVal.trim());
+                        currentVal = "";
+                    } else if (ch === '\r' && next === '\n') {
+                        currentRow.push(currentVal.trim());
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = "";
+                        i++;
+                    } else if (ch === '\n' || ch === '\r') {
+                        currentRow.push(currentVal.trim());
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = "";
+                    } else {
+                        currentVal += ch;
+                    }
+                }
+            }
+            if (currentVal.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentVal.trim());
+                rows.push(currentRow);
+            }
+            return rows;
+        }
+
+        // 解析 Google 表單中文時間戳記（例：2026/12/17 上午 1:39:35）
+        function parseTimestamp(str) {
+            if (!str) return 0;
+            const cleaned = str.trim();
+            const match = cleaned.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s*(上午|下午|AM|PM)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/i);
+            if (match) {
+                const year = parseInt(match[1], 10);
+                const month = parseInt(match[2], 10) - 1;
+                const day = parseInt(match[3], 10);
+                const period = match[4] || "";
+                let hour = parseInt(match[5], 10);
+                const minute = parseInt(match[6], 10);
+                const second = match[7] ? parseInt(match[7], 10) : 0;
+
+                if ((period === "下午" || period.toUpperCase() === "PM") && hour < 12) {
+                    hour += 12;
+                } else if ((period === "上午" || period.toUpperCase() === "AM") && hour === 12) {
+                    hour = 0;
+                }
+                return new Date(year, month, day, hour, minute, second).getTime();
+            }
+            const fallback = Date.parse(cleaned);
+            return isNaN(fallback) ? 0 : fallback;
+        }
+
+        // 抽取組別數字供排序（第02組 -> 2）
+        function extractGroupNumber(groupStr) {
+            const m = String(groupStr || "").match(/\d+/);
+            return m ? parseInt(m[0], 10) : 9999;
+        }
+
+        function detectPlatform(url) {
+            const u = (url || "").toLowerCase();
+            if (u.includes("github.io") || u.includes("github.com")) return { label: "GitHub", cls: "github" };
+            if (u.includes("canva")) return { label: "Canva", cls: "canva" };
+            if (u.includes("docs.google.com") || u.includes("drive.google.com")) return { label: "Google 簡報/雲端", cls: "google" };
+            return { label: "其他連結", cls: "other" };
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function processData(rows) {
+            const map = new Map();
+            rows.forEach((row, idx) => {
+                if (!row.group) return;
+                const key = row.group.trim();
+                const parsedTime = parseTimestamp(row.timestamp);
+                const entry = { ...row, parsedTime, rowIndex: idx };
+                if (!map.has(key)) {
+                    map.set(key, []);
+                }
+                map.get(key).push(entry);
+            });
+
+            const list = [];
+            map.forEach((entries, groupName) => {
+                // 依時間由新到舊排序（時間相同時以後列優先）
+                entries.sort((a, b) => {
+                    if (b.parsedTime !== a.parsedTime) return b.parsedTime - a.parsedTime;
+                    return b.rowIndex - a.rowIndex;
+                });
+                list.push({
+                    group: groupName,
+                    groupNum: extractGroupNumber(groupName),
+                    latest: entries[0],
+                    history: entries.slice(1),
+                    totalVersions: entries.length
+                });
+            });
+
+            // 依組別編號由小到大排序
+            list.sort((a, b) => {
+                if (a.groupNum !== b.groupNum) return a.groupNum - b.groupNum;
+                return a.group.localeCompare(b.group, "zh-Hant");
+            });
+
+            groupedData = list;
+            updateKPIs(rows.length);
+            renderTable();
+        }
+
+        function updateKPIs(totalSubmissions) {
+            document.getElementById("kpiGroups").textContent = groupedData.length + " 組";
+            document.getElementById("kpiTotal").textContent = totalSubmissions + " 筆";
+
+            if (groupedData.length > 0) {
+                let latestItem = groupedData[0];
+                for (const item of groupedData) {
+                    if (item.latest.parsedTime > latestItem.latest.parsedTime) {
+                        latestItem = item;
+                    }
+                }
+                document.getElementById("kpiLatestGroup").textContent = latestItem.group;
+                document.getElementById("kpiLatestTime").textContent = latestItem.latest.timestamp || "—";
+            } else {
+                document.getElementById("kpiLatestGroup").textContent = "—";
+                document.getElementById("kpiLatestTime").textContent = "—";
+            }
+        }
+
+        function toggleHistory(groupId) {
+            const el = document.getElementById("hist-" + groupId);
+            if (!el) return;
+            el.style.display = el.style.display === "none" ? "block" : "none";
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById("tableBody");
+            const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+
+            const filtered = groupedData.filter(item => {
+                if (!keyword) return true;
+                return (
+                    item.group.toLowerCase().includes(keyword) ||
+                    (item.latest.url || "").toLowerCase().includes(keyword) ||
+                    (item.latest.note || "").toLowerCase().includes(keyword)
+                );
+            });
+
+            document.getElementById("filterCount").textContent = `顯示 ${filtered.length} / ${groupedData.length} 組`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="empty-state">找不到符合條件的小組資料</td></tr>`;
+                return;
+            }
+
+            // 找出最新一筆的時間，用於微亮標記
+            let maxTime = 0;
+            groupedData.forEach(item => {
+                if (item.latest.parsedTime > maxTime) maxTime = item.latest.parsedTime;
+            });
+
+            tbody.innerHTML = filtered.map((item, idx) => {
+                const platform = detectPlatform(item.latest.url);
+                const isNewest = maxTime > 0 && item.latest.parsedTime === maxTime;
+                const safeUrl = escapeHtml(item.latest.url);
+                const safeGroup = escapeHtml(item.group);
+                const safeTime = escapeHtml(item.latest.timestamp);
+                const safeNote = escapeHtml(item.latest.note) || '<span style="color:#cbd5e1;">—</span>';
+
+                let versionHtml = "";
+                let historyHtml = "";
+                if (item.totalVersions > 1) {
+                    versionHtml = `<span class="badge version">共 ${item.totalVersions} 版</span>`;
+                    const histItems = item.history.map(h =>
+                        `<div>• ${escapeHtml(h.timestamp)} — <a href="${escapeHtml(h.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(h.url)}</a></div>`
+                    ).join("");
+                    historyHtml = `
+                        <div>
+                            <button class="history-btn" onclick="toggleHistory(${idx})">查看較舊版本 (${item.history.length})</button>
+                            <div id="hist-${idx}" class="history-list" style="display:none;">${histItems}</div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <tr class="${isNewest ? 'highlight-new' : ''}">
+                        <td>
+                            <span class="group-tag">${safeGroup}</span>
+                        </td>
+                        <td>
+                            <span class="badge ${platform.cls}">${platform.label}</span>
+                        </td>
+                        <td class="link-cell">
+                            <div>
+                                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeUrl}</a>
+                                ${versionHtml}
+                            </div>
+                            ${historyHtml}
+                        </td>
+                        <td style="white-space: nowrap; font-size: 0.88rem; color: var(--text-muted);">
+                            ${safeTime}
+                            ${isNewest ? '<br><span style="color:#2563eb; font-weight:700; font-size:0.78rem;">★ 最新更新</span>' : ''}
+                        </td>
+                        <td class="note-text">${safeNote}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        async function fetchSheetData() {
+            const pill = document.getElementById("statusPill");
+            const statusText = document.getElementById("statusText");
+            const btn = document.getElementById("refreshBtn");
+            btn.disabled = true;
+            btn.textContent = "同步中...";
+
+            try {
+                const response = await fetch(SHEET_CSV_URL + "&_ts=" + Date.now(), { cache: "no-store" });
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                const csvText = await response.text();
+                const matrix = parseCSV(csvText);
+
+                if (matrix.length < 2) throw new Error("試算表內容為空");
+
+                const parsedRows = [];
+                for (let i = 1; i < matrix.length; i++) {
+                    const r = matrix[i];
+                    if (!r || r.length < 3) continue;
+                    if (!r[1] && !r[2]) continue;
+                    parsedRows.push({
+                        timestamp: r[0] || "",
+                        group: r[1] || "",
+                        url: r[2] || "",
+                        note: r[3] || ""
+                    });
+                }
+
+                rawRows = parsedRows;
+                processData(rawRows);
+                pill.className = "status-pill live";
+                statusText.textContent = "已連線即時監控";
+            } catch (err) {
+                console.warn("無法即時讀取 Google 試算表，改用內建快照：", err);
+                processData(rawRows);
+                pill.className = "status-pill fallback";
+                statusText.textContent = "離線／權限受限（顯示快照）";
+            } finally {
+                const now = new Date();
+                document.getElementById("lastCheckedText").textContent =
+                    "上次檢查：" + now.toLocaleTimeString("zh-TW", { hour12: false });
+                btn.disabled = false;
+                btn.textContent = "立即同步更新";
+            }
+        }
+
+        function setupAutoRefresh() {
+            const toggle = document.getElementById("autoRefreshToggle");
+            const apply = () => {
+                if (autoTimer) {
+                    clearInterval(autoTimer);
+                    autoTimer = null;
+                }
+                if (toggle.checked) {
+                    autoTimer = setInterval(fetchSheetData, 60000);
+                }
+            };
+            toggle.addEventListener("change", apply);
+            apply();
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            processData(rawRows);
+            fetchSheetData();
+            setupAutoRefresh();
+        });
+    </script>
+</body>
+</html>
