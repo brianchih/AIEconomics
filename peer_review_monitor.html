@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 小組互評即時監控儀表板</title>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary-color: #1e3a8a;
+            --accent-color: #2563eb;
+            --highlight-bg: #f1f5f9;
+            --success-bg: #ecfdf5;
+            --success-text: #047857;
+            --success-border: #a7f3d0;
+            --warn-bg: #fffbeb;
+            --warn-text: #b45309;
+            --warn-border: #fde68a;
+            --danger-bg: #fef2f2;
+            --danger-text: #b91c1c;
+            --danger-border: #fecaca;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 2rem 1rem 3.5rem;
+            line-height: 1.65;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.75rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1.25rem;
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.85rem 1.2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            border: 1px solid transparent;
+        }
+
+        .status-pill.live {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: var(--success-border);
+        }
+
+        .status-pill.fallback {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            border-color: var(--warn-border);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            display: inline-block;
+        }
+
+        .status-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        button, .btn-link {
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        button:hover, .btn-link:hover {
+            background: var(--highlight-bg);
+            border-color: #cbd5e1;
+        }
+
+        button.primary {
+            background: var(--accent-color);
+            color: #ffffff;
+            border-color: var(--accent-color);
+        }
+
+        button.primary:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.1rem 1.25rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .kpi-label {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-value {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        .kpi-sub {
+            font-size: 0.79rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+            max-width: 360px;
+            padding: 0.5rem 0.85rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .toggle-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 1.22rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin: 2rem 0 0.85rem;
+            padding-left: 12px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .table-wrap {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.93rem;
+        }
+
+        th, td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: var(--highlight-bg);
+            color: var(--primary-color);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .group-tag {
+            display: inline-block;
+            font-weight: 800;
+            color: var(--primary-color);
+            background: #e0e7ff;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .score-badge {
+            display: inline-block;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #0f172a;
+        }
+
+        .bar-wrap {
+            width: 140px;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 0.5rem;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+            border-radius: 999px;
+        }
+
+        .pill-dup {
+            display: inline-block;
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            border: 1px solid var(--warn-border);
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .comment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+
+        .comment-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.2rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .comment-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .comment-item {
+            padding: 0.55rem 0;
+            border-bottom: 1px dashed var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .comment-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .comment-meta {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 0.2rem;
+        }
+
+        .comment-label {
+            font-weight: 700;
+            color: var(--accent-color);
+            font-size: 0.82rem;
+        }
+
+        .empty-box {
+            background: var(--bg-card);
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 1.75rem 1.25rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2.25rem;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>2026 小組互評即時監控儀表板</h1>
+            <p>自動監控 Google 試算表更新內容｜同一組、同一人重複評分僅保留最新一筆｜即時統計平均成績並整理評論意見與問題</p>
+        </header>
+
+        <div class="status-bar">
+            <div class="status-left">
+                <span id="statusPill" class="status-pill live">
+                    <span class="status-dot"></span>
+                    <span id="statusText">初始化中...</span>
+                </span>
+                <span id="lastCheckedText" style="color: var(--text-muted); font-size: 0.85rem;">尚未同步</span>
+            </div>
+            <div class="status-right">
+                <label class="toggle-wrap">
+                    <input type="checkbox" id="autoRefreshToggle" checked>
+                    每 60 秒自動監控
+                </label>
+                <label class="toggle-wrap">
+                    <input type="checkbox" id="excludeSelfToggle">
+                    排除自評
+                </label>
+                <button class="primary" id="refreshBtn" onclick="fetchSheetData()">立即同步更新</button>
+                <a class="btn-link" href="https://docs.google.com/spreadsheets/d/1gVSL_r41SHuH7fSgigU7rarOWemwd_y7EarArToxeno/edit?usp=drivesdk" target="_blank" rel="noopener noreferrer">開啟原始試算表</a>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">被評分組數</div>
+                <div class="kpi-value" id="kpiGroups">0 組</div>
+                <div class="kpi-sub">依組別編號由小到大排列</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">原始回覆筆數</div>
+                <div class="kpi-value" id="kpiRaw">0 筆</div>
+                <div class="kpi-sub">含重複評分紀錄</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">去重後有效評分</div>
+                <div class="kpi-value" id="kpiUnique">0 筆</div>
+                <div class="kpi-sub" id="kpiDupSub">已自動排除 0 筆舊紀錄</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">整體平均分數</div>
+                <div class="kpi-value" id="kpiOverallAvg">—</div>
+                <div class="kpi-sub">滿分 5.00 分</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="searchInput" class="search-input" placeholder="搜尋組別（如 02、13、15）或評論關鍵字..." oninput="renderAll()">
+            <span id="filterCount" style="font-size: 0.86rem; color: var(--text-muted); font-weight: 600;"></span>
+        </div>
+
+        <h2 class="section-title">一、各組平均成績統計（去重後保留最新評分）</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 110px;">被評組別</th>
+                        <th style="width: 240px;">平均成績（滿分 5 分）</th>
+                        <th style="width: 110px;">有效人數</th>
+                        <th style="width: 110px;">最高 / 最低</th>
+                        <th style="width: 130px;">重複覆蓋筆數</th>
+                        <th>最新評分時間</th>
+                    </tr>
+                </thead>
+                <tbody id="scoreTableBody">
+                    <tr><td colspan="6" class="empty-box" style="border:none;">資料載入中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="section-title">二、各組評論意見與問題整理</h2>
+        <div id="commentsContainer">
+            <div class="empty-box">資料載入中...</div>
+        </div>
+
+        <footer>
+            提示：本頁面直接讀取 Google 試算表「表單回覆 1」CSV 匯出資料。若之後在表單新增「評論／意見／問題」等欄位，儀表板會自動偵測並依組別彙整顯示於上方第二區。
+        </footer>
+    </div>
+
+    <script>
+        const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1gVSL_r41SHuH7fSgigU7rarOWemwd_y7EarArToxeno/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent("表單回覆 1");
+
+        let headers = [];
+        let parsedRecords = [];
+        let commentColumns = [];
+        let autoTimer = null;
+
+        function parseCSV(text) {
+            const rows = [];
+            let currentRow = [];
+            let currentVal = "";
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const next = text[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') {
+                        currentVal += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentVal += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        currentRow.push(currentVal.trim());
+                        currentVal = "";
+                    } else if (ch === '\r' && next === '\n') {
+                        currentRow.push(currentVal.trim());
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = "";
+                        i++;
+                    } else if (ch === '\n' || ch === '\r') {
+                        currentRow.push(currentVal.trim());
+                        rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = "";
+                    } else {
+                        currentVal += ch;
+                    }
+                }
+            }
+            if (currentVal.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentVal.trim());
+                rows.push(currentRow);
+            }
+            return rows;
+        }
+
+        function parseTimestamp(str) {
+            if (!str) return 0;
+            const cleaned = str.trim();
+            const match = cleaned.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s*(上午|下午|AM|PM)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/i);
+            if (match) {
+                const year = parseInt(match[1], 10);
+                const month = parseInt(match[2], 10) - 1;
+                const day = parseInt(match[3], 10);
+                const period = match[4] || "";
+                let hour = parseInt(match[5], 10);
+                const minute = parseInt(match[6], 10);
+                const second = match[7] ? parseInt(match[7], 10) : 0;
+
+                if ((period === "下午" || period.toUpperCase() === "PM") && hour < 12) {
+                    hour += 12;
+                } else if ((period === "上午" || period.toUpperCase() === "AM") && hour === 12) {
+                    hour = 0;
+                }
+                return new Date(year, month, day, hour, minute, second).getTime();
+            }
+            const fallback = Date.parse(cleaned);
+            return isNaN(fallback) ? 0 : fallback;
+        }
+
+        function extractGroupNumber(groupStr) {
+            const m = String(groupStr || "").match(/\d+/);
+            return m ? parseInt(m[0], 10) : 9999;
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function normalizePerson(rawName, rawId) {
+            let name = String(rawName || "").trim();
+            let id = String(rawId || "").trim();
+            // 自動修正姓名與學號填反的情況（例如姓名欄填 413570051、學號欄填 陳青琪）
+            const nameLooksLikeId = /^\d{6,}$/.test(name);
+            const idLooksLikeName = /[\u4e00-\u9fa5a-zA-Z]/.test(id);
+            if (nameLooksLikeId && idLooksLikeName) {
+                const tmp = name;
+                name = id;
+                id = tmp;
+            }
+            return { name, id };
+        }
+
+        function buildRecords(matrix) {
+            headers = matrix[0] || [];
+            // 自動辨識標準欄位索引
+            const findIdx = (keywords, fallback) => {
+                const idx = headers.findIndex(h => keywords.some(k => String(h).includes(k)));
+                return idx >= 0 ? idx : fallback;
+            };
+
+            const idxTime = findIdx(["時間"], 0);
+            const idxName = findIdx(["姓名", "名字"], 1);
+            const idxId = findIdx(["學號"], 2);
+            const idxSelf = findIdx(["自己組別", "所屬組別"], 3);
+            const idxTarget = findIdx(["評分組別", "被評"], 4);
+            const idxScore = findIdx(["評分", "分數", "星"], 5);
+
+            const usedSet = new Set([idxTime, idxName, idxId, idxSelf, idxTarget, idxScore]);
+            // 自動偵測任何額外的評論、意見、問題欄位
+            commentColumns = headers
+                .map((title, idx) => ({ title: String(title || "").trim(), idx }))
+                .filter(col => !usedSet.has(col.idx) && col.title !== "");
+
+            const rows = [];
+            for (let i = 1; i < matrix.length; i++) {
+                const r = matrix[i];
+                if (!r || r.length < 5) continue;
+                const targetGroup = String(r[idxTarget] || "").trim();
+                const score = parseFloat(r[idxScore]);
+                if (!targetGroup || isNaN(score)) continue;
+
+                const person = normalizePerson(r[idxName], r[idxId]);
+                const timestampStr = String(r[idxTime] || "").trim();
+                const selfGroup = String(r[idxSelf] || "").trim();
+
+                // 擷取額外評論/問題欄位
+                const comments = [];
+                commentColumns.forEach(col => {
+                    const val = String(r[col.idx] || "").trim();
+                    if (val) {
+                        comments.push({ label: col.title, text: val });
+                    }
+                });
+
+                rows.push({
+                    rowIndex: i,
+                    timestamp: timestampStr,
+                    parsedTime: parseTimestamp(timestampStr),
+                    name: person.name,
+                    studentId: person.id,
+                    // 同一人辨識鍵：優先以學號（若無則用姓名）
+                    personKey: (person.id || person.name || "UNKNOWN_" + i).toLowerCase(),
+                    selfGroup,
+                    targetGroup,
+                    score,
+                    comments
+                });
+            }
+            parsedRecords = rows;
+        }
+
+        function computeStats() {
+            const excludeSelf = document.getElementById("excludeSelfToggle").checked;
+            const filteredRaw = excludeSelf
+                ? parsedRecords.filter(r => r.selfGroup !== r.targetGroup)
+                : parsedRecords;
+
+            // 依 (評分組別, 評分人) 去重，保留時間最新的一筆（時間相同取較後列）
+            const latestMap = new Map();
+            const dupCountByGroup = new Map();
+            let totalDuplicates = 0;
+
+            filteredRaw.forEach(rec => {
+                const key = rec.targetGroup + "||" + rec.personKey;
+                if (!latestMap.has(key)) {
+                    latestMap.set(key, rec);
+                } else {
+                    const prev = latestMap.get(key);
+                    const isNewer = rec.parsedTime > prev.parsedTime ||
+                        (rec.parsedTime === prev.parsedTime && rec.rowIndex > prev.rowIndex);
+                    if (isNewer) {
+                        latestMap.set(key, rec);
+                    }
+                    totalDuplicates++;
+                    dupCountByGroup.set(rec.targetGroup, (dupCountByGroup.get(rec.targetGroup) || 0) + 1);
+                }
+            });
+
+            const uniqueRecords = Array.from(latestMap.values());
+            const groupMap = new Map();
+
+            uniqueRecords.forEach(rec => {
+                if (!groupMap.has(rec.targetGroup)) {
+                    groupMap.set(rec.targetGroup, {
+                        group: rec.targetGroup,
+                        groupNum: extractGroupNumber(rec.targetGroup),
+                        scores: [],
+                        latestTime: 0,
+                        latestTimeStr: "",
+                        duplicates: dupCountByGroup.get(rec.targetGroup) || 0,
+                        comments: []
+                    });
+                }
+                const g = groupMap.get(rec.targetGroup);
+                g.scores.push(rec.score);
+                if (rec.parsedTime >= g.latestTime) {
+                    g.latestTime = rec.parsedTime;
+                    g.latestTimeStr = rec.timestamp;
+                }
+                if (rec.comments.length > 0) {
+                    g.comments.push({
+                        name: rec.name,
+                        selfGroup: rec.selfGroup,
+                        timestamp: rec.timestamp,
+                        score: rec.score,
+                        items: rec.comments
+                    });
+                }
+            });
+
+            const groups = Array.from(groupMap.values()).map(g => {
+                const sum = g.scores.reduce((a, b) => a + b, 0);
+                const avg = g.scores.length ? sum / g.scores.length : 0;
+                return {
+                    ...g,
+                    count: g.scores.length,
+                    avg,
+                    min: Math.min(...g.scores),
+                    max: Math.max(...g.scores)
+                };
+            });
+
+            groups.sort((a, b) => {
+                if (a.groupNum !== b.groupNum) return a.groupNum - b.groupNum;
+                return a.group.localeCompare(b.group, "zh-Hant");
+            });
+
+            const overallAvg = uniqueRecords.length
+                ? uniqueRecords.reduce((a, r) => a + r.score, 0) / uniqueRecords.length
+                : 0;
+
+            return {
+                rawCount: filteredRaw.length,
+                uniqueCount: uniqueRecords.length,
+                totalDuplicates,
+                overallAvg,
+                groups
+            };
+        }
+
+        function renderAll() {
+            const stats = computeStats();
+            const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+
+            document.getElementById("kpiGroups").textContent = stats.groups.length + " 組";
+            document.getElementById("kpiRaw").textContent = stats.rawCount + " 筆";
+            document.getElementById("kpiUnique").textContent = stats.uniqueCount + " 筆";
+            document.getElementById("kpiDupSub").textContent = `已自動覆蓋 ${stats.totalDuplicates} 筆舊評分`;
+            document.getElementById("kpiOverallAvg").textContent = stats.uniqueCount ? stats.overallAvg.toFixed(2) : "—";
+
+            const filteredGroups = stats.groups.filter(g => {
+                if (!keyword) return true;
+                if (g.group.toLowerCase().includes(keyword)) return true;
+                return g.comments.some(c =>
+                    c.items.some(it => it.text.toLowerCase().includes(keyword))
+                );
+            });
+
+            document.getElementById("filterCount").textContent = `顯示 ${filteredGroups.length} / ${stats.groups.length} 組`;
+
+            // 1. 渲染成績表格
+            const tbody = document.getElementById("scoreTableBody");
+            if (filteredGroups.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-box" style="border:none;">查無符合條件的組別資料</td></tr>`;
+            } else {
+                tbody.innerHTML = filteredGroups.map(g => {
+                    const pct = Math.max(0, Math.min(100, (g.avg / 5) * 100));
+                    const dupBadge = g.duplicates > 0
+                        ? `<span class="pill-dup">已去重 ${g.duplicates} 筆</span>`
+                        : `<span style="color:#94a3b8; font-size:0.85rem;">0</span>`;
+                    return `
+                        <tr>
+                            <td><span class="group-tag">${escapeHtml(g.group)}</span></td>
+                            <td>
+                                <span class="score-badge">${g.avg.toFixed(2)}</span>
+                                <span class="bar-wrap"><span class="bar-fill" style="width:${pct}%;"></span></span>
+                            </td>
+                            <td><strong>${g.count}</strong> 人</td>
+                            <td style="color:var(--text-muted); font-size:0.88rem;">${g.max} / ${g.min}</td>
+                            <td>${dupBadge}</td>
+                            <td style="color:var(--text-muted); font-size:0.86rem; white-space:nowrap;">${escapeHtml(g.latestTimeStr)}</td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            // 2. 渲染各組評論意見與問題
+            const commentsContainer = document.getElementById("commentsContainer");
+            const groupsWithComments = filteredGroups.filter(g => g.comments.length > 0);
+
+            if (commentColumns.length === 0) {
+                commentsContainer.innerHTML = `
+                    <div class="empty-box">
+                        目前試算表欄位為「時間戳記、姓名、學號、自己組別、評分組別、評分」，尚未偵測到評論、意見或問題欄位。<br>
+                        一旦表單新增相關欄位並有同學填寫，本區將自動依組別彙整顯示。
+                    </div>`;
+            } else if (groupsWithComments.length === 0) {
+                commentsContainer.innerHTML = `<div class="empty-box">目前已偵測到欄位（${commentColumns.map(c => escapeHtml(c.title)).join("、")}），但符合條件的組別尚無文字評論紀錄。</div>`;
+            } else {
+                commentsContainer.innerHTML = `<div class="comment-grid">` + groupsWithComments.map(g => {
+                    const itemsHtml = g.comments.map(c => {
+                        const fieldLines = c.items.map(it =>
+                            `<div><span class="comment-label">${escapeHtml(it.label)}：</span>${escapeHtml(it.text)}</div>`
+                        ).join("");
+                        return `
+                            <div class="comment-item">
+                                <div class="comment-meta">${escapeHtml(c.selfGroup || "未知組別")} · ${escapeHtml(c.name || "匿名")} · 評分 ${c.score} · ${escapeHtml(c.timestamp)}</div>
+                                ${fieldLines}
+                            </div>
+                        `;
+                    }).join("");
+                    return `
+                        <div class="comment-card">
+                            <div class="comment-card-header">
+                                <span class="group-tag">${escapeHtml(g.group)}</span>
+                                <span style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">共 ${g.comments.length} 則評論</span>
+                            </div>
+                            ${itemsHtml}
+                        </div>
+                    `;
+                }).join("") + `</div>`;
+            }
+        }
+
+        const SHEET_ID = "1gVSL_r41SHuH7fSgigU7rarOWemwd_y7EarArToxeno";
+
+        function buildCandidateUrls() {
+            const ts = Date.now();
+            return [
+                `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("表單回覆 1")}&_ts=${ts}`,
+                `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&_ts=${ts}`,
+                `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0&_ts=${ts}`
+            ];
+        }
+
+        async function fetchWithTimeout(url, ms = 7000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), ms);
+            try {
+                const resp = await fetch(url, { cache: "no-store", signal: controller.signal });
+                if (!resp.ok) throw new Error("HTTP " + resp.status);
+                const text = await resp.text();
+                if (/<!doctype html>|<html/i.test(text) && !text.includes("時間戳記")) {
+                    throw new Error("收到登入頁或非 CSV 回應");
+                }
+                return text;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        function fetchViaJsonp(url, ms = 7000) {
+            return new Promise((resolve, reject) => {
+                const cbName = "__gvizCb_" + Math.random().toString(36).slice(2);
+                const script = document.createElement("script");
+                let settled = false;
+
+                const cleanup = () => {
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                };
+
+                const timer = setTimeout(() => {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    reject(new Error("JSONP 逾時"));
+                }, ms);
+
+                window[cbName] = (payload) => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    if (!payload || payload.status === "error" || !payload.table) {
+                        reject(new Error("GViz 錯誤或權限受限"));
+                        return;
+                    }
+                    const cols = (payload.table.cols || []).map(c => c.label || c.id || "");
+                    const rows = (payload.table.rows || []).map(r =>
+                        (r.c || []).map(cell => (cell ? (cell.f ?? cell.v ?? "") : ""))
+                    );
+                    resolve([cols, ...rows]);
+                };
+
+                const sep = url.includes("?") ? "&" : "?";
+                script.src = url.replace("tqx=out:csv", "tqx=out:json") + `${sep}tqx=responseHandler:${cbName}`;
+                script.onerror = () => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    reject(new Error("JSONP 載入失敗"));
+                };
+                document.body.appendChild(script);
+            });
+        }
+
+        async function fetchSheetData() {
+            const pill = document.getElementById("statusPill");
+            const statusText = document.getElementById("statusText");
+            const btn = document.getElementById("refreshBtn");
+            btn.disabled = true;
+            btn.textContent = "同步中...";
+
+            const urls = buildCandidateUrls();
+            let loaded = false;
+
+            for (const url of urls) {
+                try {
+                    const csvText = await fetchWithTimeout(url, 7000);
+                    const matrix = parseCSV(csvText);
+                    if (matrix.length < 2) continue;
+                    buildRecords(matrix);
+                    if (parsedRecords.length > 0) {
+                        renderAll();
+                        pill.className = "status-pill live";
+                        statusText.textContent = "已連線即時監控";
+                        loaded = true;
+                        break;
+                    }
+                } catch (err) {
+                    console.warn("CSV 嘗試失敗:", url, err);
+                }
+            }
+
+            if (!loaded) {
+                const jsonpUrls = [
+                    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("表單回覆 1")}&_ts=${Date.now()}`,
+                    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&_ts=${Date.now()}`
+                ];
+                for (const jurl of jsonpUrls) {
+                    try {
+                        const matrix = await fetchViaJsonp(jurl, 7000);
+                        if (matrix.length < 2) continue;
+                        buildRecords(matrix);
+                        if (parsedRecords.length > 0) {
+                            renderAll();
+                            pill.className = "status-pill live";
+                            statusText.textContent = "已連線即時監控 (JSONP)";
+                            loaded = true;
+                            break;
+                        }
+                    } catch (err) {
+                        console.warn("JSONP 嘗試失敗:", jurl, err);
+                    }
+                }
+            }
+
+            if (!loaded) {
+                pill.className = "status-pill fallback";
+                statusText.textContent = "無法連線（請確認試算表權限為「知道連結者皆可檢視」或已發布至網路）";
+                if (parsedRecords.length === 0) {
+                    document.getElementById("scoreTableBody").innerHTML =
+                        `<tr><td colspan="6" class="empty-box" style="border:none;">無法讀取試算表資料。請先至 Google 試算表點選「共用 → 知道連結的使用者皆可檢視」，或「檔案 → 共用 → 發佈到網路」，再按「立即同步更新」。</td></tr>`;
+                    document.getElementById("commentsContainer").innerHTML =
+                        `<div class="empty-box">暫無資料可顯示。</div>`;
+                }
+            }
+
+            const now = new Date();
+            document.getElementById("lastCheckedText").textContent =
+                "上次檢查：" + now.toLocaleTimeString("zh-TW", { hour12: false });
+            btn.disabled = false;
+            btn.textContent = "立即同步更新";
+        }
+
+        function setupAutoRefresh() {
+            const toggle = document.getElementById("autoRefreshToggle");
+            const apply = () => {
+                if (autoTimer) {
+                    clearInterval(autoTimer);
+                    autoTimer = null;
+                }
+                if (toggle.checked) {
+                    autoTimer = setInterval(fetchSheetData, 60000);
+                }
+            };
+            toggle.addEventListener("change", apply);
+            apply();
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("excludeSelfToggle").addEventListener("change", renderAll);
+            fetchSheetData();
+            setupAutoRefresh();
+        });
+    </script>
+</body>
+</html>
