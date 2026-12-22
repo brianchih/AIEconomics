@@ -350,7 +350,7 @@
                     排除自評
                 </label>
                 <button class="primary" id="refreshBtn" onclick="fetchSheetData()">立即同步更新</button>
-                <a class="btn-link" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSsJ1Q9uAySx0sud2PiToJVNvZr_9-bfy9Nud90kHvScTt-_hz8l7rsW_8pKr9fd5srRPgbApimOhMY/pub?gid=1445221764&single=true&output=csv" target="_blank" rel="noopener noreferrer">開啟原始試算表</a>
+                <a class="btn-link" href="https://docs.google.com/spreadsheets/d/1gVSL_r41SHuH7fSgigU7rarOWemwd_y7EarArToxeno/edit?usp=drivesdk" target="_blank" rel="noopener noreferrer">開啟原始試算表</a>
             </div>
         </div>
 
@@ -402,7 +402,7 @@
         </div>
 
         <footer>
-            提示：本頁面直接讀取 Google 試算表 CSV／JSONP 資料（已修正單一 tqx 參數並加入逾時保護），並自動針對「同一組、同一人」重複評分僅保留最新一筆。
+            提示：本頁面已優先連線至您發佈到網路的 CSV 連結（gid=1445221764），並保留 GViz／JSONP 備援與逾時保護。
         </footer>
     </div>
 
@@ -675,12 +675,16 @@
             }).join("");
         }
 
+        const PUBLISHED_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSsJ1Q9uAySx0sud2PiToJVNvZr_9-bfy9Nud90kHvScTt-_hz8l7rsW_8pKr9fd5srRPgbApimOhMY/pub?gid=1445221764&single=true&output=csv";
+
         function buildCandidateUrls() {
             const ts = Date.now();
             return [
+                `${PUBLISHED_CSV_URL}&_ts=${ts}`,
+                `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1445221764&_ts=${ts}`,
+                `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=1445221764&_ts=${ts}`,
                 `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("表單回覆 1")}&_ts=${ts}`,
-                `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&_ts=${ts}`,
-                `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0&_ts=${ts}`
+                `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&_ts=${ts}`
             ];
         }
 
@@ -777,6 +781,7 @@
 
             if (!loaded) {
                 const jsonpUrls = [
+                    `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=1445221764&_ts=${Date.now()}`,
                     `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("表單回覆 1")}&_ts=${Date.now()}`,
                     `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&_ts=${Date.now()}`
                 ];
