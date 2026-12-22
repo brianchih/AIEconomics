@@ -354,6 +354,8 @@
             </div>
         </div>
 
+        <div id="diagBox" style="display:none; background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:8px; padding:0.75rem 1.1rem; margin-bottom:1.25rem; font-size:0.88rem;"></div>
+
         <div class="kpi-grid">
             <div class="kpi-card">
                 <div class="kpi-label">被評分組數</div>
@@ -695,8 +697,9 @@
                 const resp = await fetch(url, { cache: "no-store", signal: controller.signal });
                 if (!resp.ok) throw new Error("HTTP " + resp.status);
                 const text = await resp.text();
-                if (/<!doctype html>|<html/i.test(text) && !text.includes("時間戳記")) {
-                    throw new Error("收到登入頁或非 CSV 回應");
+                const trimmed = text.trim();
+                if (!trimmed || /^<!doctype html>|^<html/i.test(trimmed)) {
+                    throw new Error("收到登入頁或空白/非 CSV 回應");
                 }
                 return text;
             } finally {
@@ -803,13 +806,22 @@
                 }
             }
 
+            const diagBox = document.getElementById("diagBox");
             if (!loaded) {
                 pill.className = "status-pill fallback";
-                statusText.textContent = "無法連線（請確認試算表權限為「知道連結者皆可檢視」或已發佈至網路）";
+                statusText.textContent = "無法連線（請確認發佈 CSV 網址與權限）";
+                if (diagBox) {
+                    diagBox.style.display = "block";
+                    diagBox.innerHTML = `<strong>連線診斷：</strong>已嘗試讀取您的發佈 CSV 連結（<code>gid=1445221764</code>）與備援端點但未取得有效資料。<br>
+                    請點此測試是否能直接看到 CSV 文字：<a href="${PUBLISHED_CSV_URL}" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8; font-weight:700;">開啟發佈 CSV 連結</a>`;
+                }
                 if (parsedRecords.length === 0) {
                     document.getElementById("scoreTableBody").innerHTML =
-                        `<tr><td colspan="6" class="empty-box" style="border:none;">無法讀取試算表資料。請先至 Google 試算表點選「共用 → 知道連結的使用者皆可檢視」，或「檔案 → 共用 → 發佈到網路」，再按「立即同步更新」。</td></tr>`;
+                        `<tr><td colspan="6" class="empty-box" style="border:none;">無法讀取試算表資料。請先確認上方「開啟發佈 CSV 連結」能直接看到資料（非登入頁或空白），再按「立即同步更新」。</td></tr>`;
                 }
+            } else if (diagBox) {
+                diagBox.style.display = "none";
+                diagBox.innerHTML = "";
             }
 
             const now = new Date();
