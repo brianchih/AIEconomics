@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 本週小組報告總覽｜經濟指標分析與預測儀表板</title>
+  <style>
+    :root {
+      --navy: #0f2942;
+      --blue: #1d4ed8;
+      --sky: #e0f2fe;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --red-light: #fef2f2;
+      --red-border: #fca5a5;
+      --red-text: #991b1b;
+      --amber-light: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #92400e;
+      --green-light: #ecfdf5;
+      --green-border: #6ee7b7;
+      --green-text: #065f46;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 2.2rem 1.5rem;
+      border-bottom: 4px solid #3b82f6;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    header h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 0.45rem; }
+    header p { color: #cbd5e1; font-size: 0.98rem; }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(15, 41, 66, 0.06);
+    }
+    nav.tabs button {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--navy);
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    nav.tabs button:hover { background: var(--sky); border-color: #93c5fd; }
+    nav.tabs button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    main { padding: 1.8rem 1rem 3.5rem; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.1rem; margin-bottom: 1.5rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      margin-bottom: 1.25rem;
+    }
+    .card h2 { font-size: 1.25rem; color: var(--navy); margin-bottom: 0.75rem; border-left: 4px solid var(--blue); padding-left: 0.65rem; }
+    .card h3 { font-size: 1.05rem; color: var(--navy); margin: 0.9rem 0 0.45rem; }
+
+    .kpi { font-size: 2rem; font-weight: 800; color: var(--navy); }
+    .kpi-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-right: 0.35rem;
+    }
+    .badge-red { background: var(--red-light); color: var(--red-text); border: 1px solid var(--red-border); }
+    .badge-amber { background: var(--amber-light); color: var(--amber-text); border: 1px solid var(--amber-border); }
+    .badge-green { background: var(--green-light); color: var(--green-text); border: 1px solid var(--green-border); }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0;
+    }
+    .sim-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 0.95rem;
+      background: #f8fafc;
+    }
+    .sim-item label { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.88rem; margin-bottom: 0.35rem; }
+    .sim-item input[type="range"] { width: 100%; accent-color: var(--blue); }
+    .sim-item small { color: var(--muted); font-size: 0.76rem; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 1rem; }
+    .preset-btn {
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .preset-btn:hover { background: var(--sky); }
+
+    .formula-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.95rem 1.15rem;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      margin: 0.75rem 0;
+      overflow-x: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.72rem 0.85rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f1f5f9; color: var(--navy); font-weight: 700; }
+
+    .note-quote {
+      background: #eff6ff;
+      border-left: 4px solid var(--blue);
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+      color: #1e3a8a;
+      margin: 0.75rem 0;
+      font-size: 0.92rem;
+    }
+    .critique-box {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+      padding: 0.85rem 1rem;
+      border-radius: 0 8px 8px 0;
+      color: #78350f;
+      margin: 0.75rem 0;
+      font-size: 0.92rem;
+    }
+
+    .scenario-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; margin-top: 0.75rem; }
+    .sc-card { border: 1px solid var(--border); border-radius: 10px; padding: 1rem; background: #fff; }
+    .sc-card.base { border-top: 4px solid var(--red-text); }
+    .sc-card.opt { border-top: 4px solid var(--green-text); }
+    .sc-card.cons { border-top: 4px solid var(--amber-text); }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2rem 1rem; border-top: 1px solid var(--border); background: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>2026 本週小組報告總覽｜經濟指標分析與預測儀表板</h1>
+      <p>報告順序：第 10、16、7、18、6、8、19 組｜含互動情境模擬、AI 與小組觀點對照及課堂講評彙整</p>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <div class="wrap" style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+      <button class="active" onclick="showTab('group10', this)">第 10 組：景氣燈號與九項構成指標</button>
+      <button onclick="showTab('group16', this)">第 16 組：CPI 通膨分析與預測</button>
+      <button onclick="showTab('group7', this)">第 7 組：原油與 EIA 庫存</button>
+      <button onclick="showTab('group18', this)">第 18 組：失業率與 Okun 修正</button>
+      <button onclick="showTab('group6', this)">第 6 組：CPI 通膨預測</button>
+      <button onclick="showTab('group8', this)">第 8 組：0050 走勢預測</button>
+      <button onclick="showTab('group19', this)">第 19 組：新台幣 REER</button>
+      <button onclick="showTab('feedback', this)">課堂講評與改進清單</button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- GROUP 10 -->
+    <section id="group10" class="panel active">
+      <div class="grid-3">
+        <div class="card">
+          <div class="kpi-label">2026 年 10 月綜合判斷分數</div>
+          <div class="kpi">40 分 <span class="badge badge-red">紅燈區 (38–45)</span></div>
+          <p style="color:var(--muted); font-size:0.88rem; margin-top:0.35rem;">較 9 月（41 分）月減 1 分；連紅 11 個月（2025/12–2026/10）。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">市場預期落差（示意）</div>
+          <div class="kpi">+2 分</div>
+          <p style="color:var(--muted); font-size:0.88rem; margin-top:0.35rem;">實際 40 分 vs. 示意保守共識 38 分（非官方調查）。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">11 月基準預測</div>
+          <div class="kpi">39 分 <span class="badge badge-red">紅燈區</span></div>
+          <p style="color:var(--muted); font-size:0.88rem; margin-top:0.35rem;">樂觀區間 41–42（示意均值 41.5）；保守區間 36–37（示意 37）。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>九項構成指標互動模擬器（9～45 分制）</h2>
+        <p style="color:var(--muted); font-size:0.9rem;">
+          景氣對策信號九項構成指標各自按燈號表現給 1～5 分，將不同單位換算為同一把尺：紅燈 38–45、黃紅燈 32–37、綠燈 23–31、黃藍燈 17–22、藍燈 9–16。
+          <span class="badge badge-amber">分析示意</span> 市場預期共識、權重與情境參數均屬示意，非官方調查。
+        </p>
+        <div class="preset-row">
+          <button class="preset-btn" onclick="applyPreset('base10')">10 月基準（40 分）</button>
+          <button class="preset-btn" onclick="applyPreset('fc11')">11 月基準預測（39 分）</button>
+          <button class="preset-btn" onclick="applyPreset('opt')">AI 樂觀情境（42 分）</button>
+          <button class="preset-btn" onclick="applyPreset('cons')">保守修正情境（33 分）</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin-bottom:0.8rem;">
+          <div>模擬總分：<strong id="simTotal" style="font-size:1.45rem; color:var(--navy);">40</strong> / 45</div>
+          <div id="simLightBadge"><span class="badge badge-red">紅燈區</span></div>
+          <div style="color:var(--muted); font-size:0.88rem;">對照基準 40｜AI 樂觀 42｜保守修正 33</div>
+        </div>
+        <div class="sim-grid" id="simGrid"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>AI 觀點 vs. 小組個人觀點</h2>
+          <h3>AI 觀點（總體數據慣性）</h3>
+          <p>聚焦 AI 高效能運算、雲端資料中心與半導體／資通訊出口動能，認為外銷訂單、工業生產與股價指數同步處於高峰時，短期維持紅燈或黃紅燈、下行風險有限。</p>
+          <h3>小組觀點（K 型分化與高基期）</h3>
+          <p>將科技出口與內需傳產拆開評估：上方為 AI 供應鏈與高權重受惠族群，下方為傳產、中小企業與一般薪資主體；連續 11 個月紅燈後高基期壓力浮現，需留意高檔震盪與緩降。</p>
+        </div>
+        <div class="card">
+          <h2>10 月落差定量拆解與三步預測模型</h2>
+          <div class="formula-box">預測總分 = 當期總分(40) + 領先訊號動能修正 - 高基期衰減因子<br/>邊界限制：單項 1～5 整數，總分區間 [9, 45]</div>
+          <ul style="padding-left:1.2rem; font-size:0.92rem;">
+            <li><strong>Step 1 拆解指標：</strong>以 10 月 40 分為起點，避免平均總分掩蓋結構落差。</li>
+            <li><strong>Step 2 領先訊號：</strong>結合外銷訂單年增率、台股加權指數月均價與製造業營業氣候測驗點。</li>
+            <li><strong>Step 3 多情境區間：</strong>以三情境取代單點估計，並追蹤外銷訂單雙位數、測驗點止跌、內需轉化率。</li>
+          </ul>
+          <div class="scenario-cards">
+            <div class="sc-card opt"><strong>樂觀情境</strong><div>41–42（示意 41.5）</div><small>歐美旺季與設備進口加速</small></div>
+            <div class="sc-card base"><strong>基準情境</strong><div>39 分</div><small>月減 1 分慣性＋AI 支撐</small></div>
+            <div class="sc-card cons"><strong>保守情境</strong><div>36–37（示意 37）</div><small>高基期鈍化＋傳產內需偏弱</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GROUP 16 -->
+    <section id="group16" class="panel">
+      <div class="card">
+        <h2>第 16 組：臺灣通膨現況分析與 12 月 CPI 預測</h2>
+        <div class="note-quote">11 月 CPI 年增率 2.53%（較 10 月修正後 2.33% 增加 0.2 個百分點，連 7 個月高於 2%）；核心 CPI 年增率 2.3%。</div>
+        <ul style="padding-left:1.2rem; margin-bottom:0.8rem;">
+          <li><strong>三大動因：</strong>中秋節基期因素、油料費（14.32%）與機票（14.34%）漲幅、外食費連 6 月逾 3%（10 月 3.16%）。</li>
+          <li><strong>預測方法與結果：</strong>整合主計總處、全年反推與 11 月實際值加權，基準預測 12 月 CPI 約 2.5%（主觀區間 2.3%–2.7%）。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- GROUP 7 -->
+    <section id="group7" class="panel">
+      <div class="card">
+        <h2>第 7 組：全球原油市場與 EIA 庫存預測</h2>
+        <ul style="padding-left:1.2rem;">
+          <li><strong>關鍵數據：</strong>12/16 EIA 原油庫存減 207.4 萬桶（對照市場預期增 86 萬桶，落差 -293.4 萬桶）；煉廠利用率達 96.9%。</li>
+          <li><strong>觀點對照：</strong>AI 著重供應寬鬆與地緣風險多空訊號；小組採加權移動平均（20/30/50 權重）推估庫存與油價區間（77.5–83.5 美元）。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- GROUP 18 -->
+    <section id="group18" class="panel">
+      <div class="card">
+        <h2>第 18 組：臺灣失業率分析與 Okun 法則模型修正</h2>
+        <ul style="padding-left:1.2rem;">
+          <li><strong>關鍵數據：</strong>11 月官方失業率 3.31%（月減 0.04 個百分點）；廣義 LU 指標 5.26%，高出官方 1.95 個百分點。</li>
+          <li><strong>模型修正：</strong>105Q4–115Q3 OLS 檢定 Okun 法則解釋力低（R² 僅 0.0054），改以滾動均值與情境調整 Q4 預測中值至 3.32%（區間 3.31%–3.34%）。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- GROUP 6 -->
+    <section id="group6" class="panel">
+      <div class="grid-3">
+        <div class="card">
+          <div class="kpi-label">2026 年 11 月 CPI 年增率</div>
+          <div class="kpi">2.53% <span class="badge badge-amber">連 7 月 &gt; 2%</span></div>
+          <p style="color:var(--muted); font-size:0.88rem; margin-top:0.35rem;">指數 112.95，月增率 0.03%；較市場預期 2.40% 高出 0.13 個百分點。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">12 月基準預測（MoM +0.05%）</div>
+          <div class="kpi">2.51%</div>
+          <p style="color:var(--muted); font-size:0.88rem; margin-top:0.35rem;">推估指數約 113.01（對照去年 12 月 110.24）。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">情境年增率範圍</div>
+          <div class="kpi">2.44%–2.63%</div>
+          <p style="color:var(--muted); font-size:0.88rem; margin-top:0.35rem;">即便月增率為 0%（指數 112.95），年增率仍約 2.46%。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>第 6 組：CPI 12 月月增率情境互動試算</h2>
+        <p style="color:var(--muted); font-size:0.9rem;">
+          以 11 月 CPI 指數 112.95、去年 12 月 110.24 為基準，調整 12 月月增率假設（非統計信賴區間）：
+        </p>
+        <div class="preset-row">
+          <button class="preset-btn" onclick="setCpiMom(-0.02)">下行（-0.02%，5 年中位數）</button>
+          <button class="preset-btn" onclick="setCpiMom(0.00)">持平（0.00%）</button>
+          <button class="preset-btn" onclick="setCpiMom(0.05)">基準（+0.05%）</button>
+          <button class="preset-btn" onclick="setCpiMom(0.17)">上行（+0.17%）</button>
+        </div>
+        <div style="margin-bottom:0.6rem;">
+          <label for="cpiSlider" style="font-weight:700;">12 月月增率假設：<span id="cpiMomLabel">+0.05%</span></label><br/>
+          <input id="cpiSlider" type="range" min="-0.20" max="0.30" step="0.01" value="0.05" style="width:100%; max-width:460px; accent-color:var(--blue);" oninput="setCpiMom(parseFloat(this.value))" />
+        </div>
+        <div class="formula-box">
+          推估 12 月 CPI 指數 = <span id="cpiIdxOut">113.01</span> ｜ 推估 12 月年增率 = <span id="cpiYoyOut">2.51%</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>AI 觀點 vs. 小組觀點與落差拆解</h2>
+          <h3>AI 觀點</h3>
+          <p>9–11 月年增率均值約 2.55%，單月漲幅溫和、通膨壓力未完全消失；交通通訊年增最高達 4.68%，油料費年增 14.32% 但月增僅 0.01%。</p>
+          <h3>小組觀點（價格黏性 vs. 外部波動）</h3>
+          <p>外食與房租具價格黏性、不易回落；蔬果與油料受天候與能源波動影響。11 月實際值（2.53%）高於預期（2.40%）0.13 個百分點，主要受食物類月增 0.5%（蔬果）、交通與外食推升，教養娛樂與衣著則部分抵銷。</p>
+        </div>
+        <div class="card">
+          <h2>預測方法、風險與課堂講評</h2>
+          <ul style="padding-left:1.2rem; font-size:0.92rem;">
+            <li><strong>方法：</strong>過去 5 年 12 月月增率中位數（-0.02%）搭配 9–11 月平均（0.18%）與黏性調整，設定基準 +0.05%。</li>
+            <li><strong>風險因子：</strong>天候與蔬果價格、國際能源與物流成本、外食與房租續漲。</li>
+          </ul>
+          <div class="critique-box">
+            <strong>講評重點：</strong>歷史季節性邏輯清楚，但情境設定前後不一致、風險敘述過多易顯心虛；且若預測年增率由 2.53% 降至 2.51%，卻同時強調外食上漲壓力，論證需更一致。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GROUP 8 -->
+    <section id="group8" class="panel">
+      <div class="grid-3">
+        <div class="card">
+          <div class="kpi-label">12/23 收盤價與近期回檔</div>
+          <div class="kpi">87.05 元 <span class="badge badge-red">單日 -3.40</span></div>
+          <p style="color:var(--muted); font-size:0.88rem; margin-top:0.35rem;">自 12/21 高點 93.15 元兩日回吐 6.10 元（口述提及當日盤中/最新約 89 元）。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">預期落差（12/22–12/23）</div>
+          <div class="kpi">90 → 87.05</div>
+          <p style="color:var(--muted); font-size:0.88rem; margin-top:0.35rem;">原預期 90 元附近止穩，實際開低走低、大盤跌逾 1,300 點。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">一週主軸預測</div>
+          <div class="kpi">中性 55%</div>
+          <p style="color:var(--muted); font-size:0.88rem; margin-top:0.35rem;">觀察 85 元支撐與 90 元壓力，搭配 MA5 / MA20 與籌碼變化。</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>AI 觀點 vs. 小組觀點</h2>
+          <h3>AI 觀點</h3>
+          <p>聚焦美國 AI 晶片與雲端／海外位置出口管制落地、0050 高科技權重集中（台積電約 60% 佔比），以及內外資籌碼分歧。</p>
+          <h3>小組觀點</h3>
+          <p>雙重壓力來自 AI 出口管制與兩日大跌破關卡（口述提及三大法人合計賣超 32.3 億元），但 85 元前低具買盤支撐，且大跌日外資逆勢買超顯示部分長線資金未恐慌。</p>
+        </div>
+        <div class="card">
+          <h2>預測方法、三情境與課堂講評</h2>
+          <ul style="padding-left:1.2rem; font-size:0.92rem;">
+            <li><strong>方法與四條件：</strong>以 MA5 / MA20 為基準，結合均線位置、法人籌碼、AI 法案簽署與聖誕假期觀望效應。</li>
+            <li><strong>三情境：</strong>中性（55%，85–90 元區間震盪）、樂觀（重返 90 元以上）、悲觀（跌破 85 元）。</li>
+          </ul>
+          <div class="critique-box">
+            <strong>講評重點：</strong>口條大致清楚，但預測方法頁文字偏多、缺乏均線圖表，且中性機率與未來政策／假期敘述連結不足；建議補上歷史聖誕假期事件研究法驗證。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GROUP 19 -->
+    <section id="group19" class="panel">
+      <div class="card">
+        <h2>第 19 組：新台幣實質有效匯率（REER）分析與預測</h2>
+        <ul style="padding-left:1.2rem;">
+          <li><strong>關鍵數據：</strong>11 月 REER 為 105.89（較 10 月 107.89 降 1.85%），名目有效匯率同步降 1.85%；出口年增 44.8%（低於市場預期 52.55%）。</li>
+          <li><strong>12 月預測：</strong>考量美元指數走強、美台利差與央行升息支撐，基準預測 105.4（情境 104.3–106.4）。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FEEDBACK -->
+    <section id="feedback" class="panel">
+      <div class="card">
+        <h2>課堂講評與改進清單（依報告順序）</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:120px;">組別</th>
+              <th>主要優點</th>
+              <th>待修正建議</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>第 10 組</strong></td>
+              <td>九項構成指標與情境架構完整，能區分 AI 出口與傳產落差。</td>
+              <td>字體偏小、像報告不像簡報；應凸顯核心驅動指標並清楚說明為何基準情境機率最高。</td>
+            </tr>
+            <tr>
+              <td><strong>第 16 組</strong></td>
+              <td>整理通膨動因與家庭感受落差具可讀性。</td>
+              <td>文字偏多、視覺風格與財經主題不符；加權平均易使預測趨平，需強化合理性論證。</td>
+            </tr>
+            <tr>
+              <td><strong>第 7 組</strong></td>
+              <td>資料與庫存落差說明具體，能結合籌碼與地緣事件。</td>
+              <td>AI 與個人對照應聚焦庫存而非過度發散至 CPI；加權平均需做回測驗證，避免事後解讀過去數據。</td>
+            </tr>
+            <tr>
+              <td><strong>第 18 組</strong></td>
+              <td>點出 LU 廣義指標與勞動品質落差具啟發性。</td>
+              <td>主題應集中於失業率與領先指標；GDP 公布較慢不宜直接拿來預測失業率，可改測工業生產指數。</td>
+            </tr>
+            <tr>
+              <td><strong>第 6 組</strong></td>
+              <td>歷史季節性搭配月增率調整的邏輯相對清楚。</td>
+              <td>情境設定前後不一致、風險敘述過多；補齊預期落差與預測方向一致性論證。</td>
+            </tr>
+            <tr>
+              <td><strong>第 8 組</strong></td>
+              <td>能結合 0050 走勢、法人籌碼與支撐壓力說明。</td>
+              <td>預測方法頁缺圖表、情境機率與假設連結薄弱；可補歷史聖誕假期事件研究法。</td>
+            </tr>
+            <tr>
+              <td><strong>第 19 組</strong></td>
+              <td>整體簡報與口條表現為本週最佳之一。</td>
+              <td>分析主要貿易對手貨幣時應先亮出權重，並釐清各國 CPI 圖表在預測 REER 中的角色。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    2026 經濟指標分析與預測課程小組報告彙整｜順序：10、16、7、18、6、8、19 組
+  </footer>
+
+  <script>
+    const INDICATORS = [
+      { name: "貨幣總計數 M1B", val: 5 },
+      { name: "股價指數", val: 5 },
+      { name: "工業生產指數", val: 5 },
+      { name: "非農業部門就業人數", val: 4 },
+      { name: "海關出口值", val: 5 },
+      { name: "機械及電機設備進口值", val: 5 },
+      { name: "製造業銷售量指數", val: 4 },
+      { name: "零售及餐飲業營業額", val: 3 },
+      { name: "製造業營業氣候測驗點", val: 4 }
+    ];
+
+    const PRESETS = {
+      base10: [5, 5, 5, 4, 5, 5, 4, 3, 4], // 40
+      fc11:   [5, 5, 4, 4, 5, 5, 4, 3, 4], // 39
+      opt:    [5, 5, 5, 5, 5, 5, 4, 4, 4], // 42
+      cons:   [4, 4, 3, 4, 4, 4, 3, 3, 3]  // 33
+    };
+
+    function showTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function renderSim() {
+      const grid = document.getElementById("simGrid");
+      grid.innerHTML = INDICATORS.map((item, idx) => `
+        <div class="sim-item">
+          <label><span>${idx + 1}. ${item.name}</span><span>${item.val} 分</span></label>
+          <input type="range" min="1" max="5" step="1" value="${item.val}" oninput="updateIndicator(${idx}, this.value)" />
+          <small>整數區間 1–5 分</small>
+        </div>
+      `).join("");
+      updateTotals();
+    }
+
+    function updateIndicator(idx, val) {
+      INDICATORS[idx].val = parseInt(val, 10);
+      renderSim();
+    }
+
+    function applyPreset(key) {
+      const arr = PRESETS[key];
+      if (!arr) return;
+      arr.forEach((v, i) => { INDICATORS[i].val = v; });
+      renderSim();
+    }
+
+    function updateTotals() {
+      const total = INDICATORS.reduce((acc, x) => acc + x.val, 0);
+      document.getElementById("simTotal").textContent = total;
+      let label = "藍燈區 (9–16)", cls = "badge-amber";
+      if (total >= 38) { label = "紅燈區 (38–45)"; cls = "badge-red"; }
+      else if (total >= 32) { label = "黃紅燈區 (32–37)"; cls = "badge-amber"; }
+      else if (total >= 23) { label = "綠燈區 (23–31)"; cls = "badge-green"; }
+      else if (total >= 17) { label = "黃藍燈區 (17–22)"; cls = "badge-amber"; }
+      document.getElementById("simLightBadge").innerHTML = `<span class="badge ${cls}">${label}</span>`;
+    }
+
+    function setCpiMom(momPct) {
+      const slider = document.getElementById("cpiSlider");
+      if (slider) slider.value = momPct.toFixed(2);
+      const sign = momPct >= 0 ? "+" : "";
+      document.getElementById("cpiMomLabel").textContent = `${sign}${momPct.toFixed(2)}%`;
+      const cpiNov = 112.95;
+      const cpiPrevDec = 110.24;
+      const estIdx = cpiNov * (1 + momPct / 100);
+      const yoy = (estIdx / cpiPrevDec - 1) * 100;
+      document.getElementById("cpiIdxOut").textContent = estIdx.toFixed(2);
+      document.getElementById("cpiYoyOut").textContent = `${yoy.toFixed(2)}%`;
+    }
+
+    renderSim();
+    setCpiMom(0.05);
+  </script>
+</body>
+</html>
