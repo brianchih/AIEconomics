@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026/12/31 課堂小組報告總覽｜第 1、14、5、11 組與老師總結評論</title>
+  <style>
+    :root {
+      --navy: #0f2942;
+      --blue: #1d4ed8;
+      --sky: #e0f2fe;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --red-light: #fef2f2;
+      --red-border: #fca5a5;
+      --red-text: #991b1b;
+      --amber-light: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #92400e;
+      --green-light: #ecfdf5;
+      --green-border: #6ee7b7;
+      --green-text: #065f46;
+      --purple-light: #f5f3ff;
+      --purple-border: #c4b5fd;
+      --purple-text: #5b21b6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 2.2rem 1.5rem;
+      border-bottom: 4px solid #3b82f6;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header h1 { font-size: 1.85rem; font-weight: 800; letter-spacing: 0.4px; margin-bottom: 0.45rem; }
+    header p { color: #cbd5e1; font-size: 0.96rem; }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(15, 41, 66, 0.06);
+    }
+    nav.tabs button {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--navy);
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    nav.tabs button:hover { background: var(--sky); border-color: #93c5fd; }
+    nav.tabs button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    main { padding: 1.8rem 1rem 3.5rem; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.2rem; margin-bottom: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.05rem; margin-bottom: 1.25rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      margin-bottom: 1.2rem;
+    }
+    .card h2 {
+      font-size: 1.22rem;
+      color: var(--navy);
+      margin-bottom: 0.75rem;
+      border-left: 4px solid var(--blue);
+      padding-left: 0.65rem;
+    }
+    .card h3 { font-size: 1.02rem; color: var(--navy); margin: 0.85rem 0 0.4rem; }
+
+    .kpi { font-size: 1.85rem; font-weight: 800; color: var(--navy); }
+    .kpi-label { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-right: 0.3rem;
+      vertical-align: middle;
+    }
+    .badge-red { background: var(--red-light); color: var(--red-text); border: 1px solid var(--red-border); }
+    .badge-amber { background: var(--amber-light); color: var(--amber-text); border: 1px solid var(--amber-border); }
+    .badge-green { background: var(--green-light); color: var(--green-text); border: 1px solid var(--green-border); }
+    .badge-purple { background: var(--purple-light); color: var(--purple-text); border: 1px solid var(--purple-border); }
+
+    .formula-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      margin: 0.7rem 0;
+      overflow-x: auto;
+    }
+
+    .critique-box {
+      background: var(--amber-light);
+      border-left: 4px solid #d97706;
+      padding: 0.95rem 1.1rem;
+      border-radius: 0 10px 10px 0;
+      color: #78350f;
+      margin-top: 0.8rem;
+    }
+    .critique-box h3 { color: #92400e; margin-top: 0; }
+    .critique-box ul { padding-left: 1.2rem; margin-top: 0.35rem; font-size: 0.94rem; }
+
+    .highlight-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--blue);
+      padding: 0.95rem 1.1rem;
+      border-radius: 0 10px 10px 0;
+      color: #1e3a8a;
+      margin: 0.75rem 0;
+      font-size: 0.94rem;
+    }
+
+    ul.clean { padding-left: 1.25rem; font-size: 0.94rem; }
+    ul.clean li { margin-bottom: 0.35rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.72rem 0.85rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: var(--navy); font-weight: 700; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 1.8rem 1rem;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>2026/12/31 課堂小組報告總覽與老師評論</h1>
+      <p>報告順序：第 1 組、第 14 組、第 5 組、第 11 組｜含各組數據重點、預測方法、老師講評及期末總結提醒</p>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <div class="wrap" style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+      <button class="active" onclick="showTab('overview', this)">總覽與評論表</button>
+      <button onclick="showTab('g1', this)">第 1 組：美國初領失業救濟金</button>
+      <button onclick="showTab('g14', this)">第 14 組：通膨與體感落差 (CPI)</button>
+      <button onclick="showTab('g5', this)">第 5 組：臺灣外銷訂單預測</button>
+      <button onclick="showTab('g11', this)">第 11 組：密西根消費者信心指數</button>
+      <button onclick="showTab('closing', this)">老師期末總結與下學期預告</button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- OVERVIEW -->
+    <section id="overview" class="panel active">
+      <div class="card">
+        <h2>今日報告小組與老師講評總表</h2>
+        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:0.85rem;">註：部分數字與專有名詞經語音轉文字產生誤差，已依上下文標註為口述紀錄。</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:95px;">順序/組別</th>
+              <th style="width:200px;">報告主題與核心指標</th>
+              <th>主要預測結果</th>
+              <th>老師講評重點</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 第 1 組</strong></td>
+              <td>美國初領失業救濟金人數（Initial Jobless Claims）</td>
+              <td>12/26 當週預估約 <strong>17.5 萬件</strong>（區間 17–18 萬件；基準 18.1 萬件）</td>
+              <td>整體與簡報不錯，但公式只唸數字、未說清「回補缺口 4,950 件（11,250 × 44%）」的推算邏輯與定義；提醒面對提問要更有自信、少一直說「不好意思」。</td>
+            </tr>
+            <tr>
+              <td><strong>2. 第 14 組</strong></td>
+              <td>通膨與體感落差分析（CPI：外食費 vs. 房租）</td>
+              <td>12 月 CPI 年增率推估約 <strong>2.46%</strong>（範圍 2.24%–2.62%，外食 +3.35%、房租 +1.82%）</td>
+              <td><strong>明顯超時（逾 12 分鐘）</strong>、投影片文字過多；報告未清楚鎖定指標主題，且中間談「租屋補貼、社宅供給」屬政策建議，已離題。</td>
+            </tr>
+            <tr>
+              <td><strong>3. 第 5 組</strong></td>
+              <td>2026 年 11–12 月臺灣外銷訂單分析與預測</td>
+              <td>12 月基準預測 <strong>1,255 億美元</strong>（較 11 月 1,309.8 億略降）</td>
+              <td>應直接標示預測值相對 11 月是增是減；用「全年預估減前 11 月」反推 12 月，風險在於若全年預測非近期更新會失真，應直接參考經濟部每月預測；此外 AI 與個人觀點、情境機率（25/55/20%）需更清楚說明依據。</td>
+            </tr>
+            <tr>
+              <td><strong>4. 第 11 組</strong></td>
+              <td>美國密西根大學消費者信心指數</td>
+              <td>下次公佈初值預測 <strong>58.9</strong>（較 12 月終值 56.4 上升 2.45）</td>
+              <td><strong>修正時間概念：</strong>1/8 公佈的是調查期較近的初值而非已確定之期別；市場反映的是「初值 vs. 預期」或「終值 vs. 預期」，不宜混用「終值減初值」；建議深入研究分項領先指標，而非僅用升幅減半（0.5 係數）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GROUP 1 -->
+    <section id="g1" class="panel">
+      <div class="grid-3">
+        <div class="card">
+          <div class="kpi-label">最新季調基準（12/19 當週）</div>
+          <div class="kpi">18.1 萬件</div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">與前一週持平；較市場預期 19 萬件少約 9,000 件（-4.7%）。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">回補缺口估算</div>
+          <div class="kpi">4,950 件</div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">誤差缺口 11,250 件 × 權重 44%（紐澤西 24%、威斯康辛 10%、德州/他州 10%）。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">12/26 當週預測</div>
+          <div class="kpi">~17.5 萬件 <span class="badge badge-green">區間 17–18 萬</span></div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">聖誕假期減量效應大於系統回補件數。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>報告內容與預測方法</h2>
+        <ul class="clean">
+          <li><strong>AI 觀點：</strong>初領失業救濟金與四週平均維持低檔，顯示裁員壓力偏低、勞動市場穩定；但須同步區分「企業招募放緩」與「申請系統停擺」（如德州申請數異常驟降）。</li>
+          <li><strong>落差拆解：</strong>12/12 至 12/19 期間部分州申請系統停擺造成延後申報，導致公佈值低於預期。</li>
+          <li><strong>預測公式：</strong>以最新基準 181,000 件，減去過去五年聖誕週平均季節性減量（約 10,600 件），再加上系統回補估計（4,950 件）。</li>
+        </ul>
+        <div class="formula-box">預測值 = 181,000 - 10,600 + (11,250 × 44%) = 175,350 件（約 17.5 萬件）</div>
+      </div>
+
+      <div class="critique-box">
+        <h3>老師講評</h3>
+        <ul>
+          <li>整體報告與簡報做得不錯，但講解公式時只唸數字，導致聽眾難以理解「回補缺口」與「4.95（4,950 件）」的來源與經濟意義。</li>
+          <li>「回測 30 週」只涵蓋半年，只會遇到一次聖誕節，因此用「過去五年同期聖誕週與前一週比較」才合理，報告時需清楚區分。</li>
+          <li>同學自己講過的數據要真正吸收；另外提醒面對提問時不需要一直說「不好意思」，要更有自信。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- GROUP 14 -->
+    <section id="g14" class="panel">
+      <div class="grid-3">
+        <div class="card">
+          <div class="kpi-label">110 年迄今累計漲幅</div>
+          <div class="kpi">外食 +23% <span class="badge badge-red">房租 +12%</span></div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">整體 CPI 籃子累計約 +13%，外食漲幅接近房租兩倍。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">11 月 CPI 預期落差</div>
+          <div class="kpi">2.53% vs. 2.50%</div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">全年央行預測也由去年底 1.63% 上修至今年 2.07%。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">12 月預測區間</div>
+          <div class="kpi">2.24%–2.62%</div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">口述估計 12 月指數約 112.95（外食 +3.35%、房租 +1.82%）。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>報告內容與預測方法</h2>
+        <ul class="clean">
+          <li><strong>AI 觀點：</strong>外食受食材與人力成本推動、易漲難跌；房租因簽約週期（半年至一年）調整較慢。</li>
+          <li><strong>小組觀點：</strong>今年外食與房租年增率差距擴大，約四分之三來自房租漲幅趨緩而非外食加速；學生外食比重遠高於一般家庭，加上便當等常購品項漲幅較大，導致體感通膨高於官方數字。</li>
+          <li><strong>政策延伸（課堂指為離題）：</strong>認為升息對食材／人力成本推動的外食效果有限，主張補貼租屋學生並增加社會住宅供給。</li>
+          <li><strong>五步預測法：</strong>（1）估算季調後趨勢（+0.18%）→（2）加入 12 月季節性因素（-0.18%）→（3）兩者抵銷視為持平→（4）維持指數 112.95→（5）對照去年 12 月 110.24 計算基期效應（2027/1/8 驗證）。</li>
+        </ul>
+      </div>
+
+      <div class="critique-box">
+        <h3>老師講評</h3>
+        <ul>
+          <li><strong>嚴重超時（超過預設 12 分鐘）</strong>，超時在評分上會扣分；且投影片文字過多。</li>
+          <li>報告主軸不清楚，被問及「選定哪一個經濟指標」時未能第一時間明確答出（CPI／通膨預測）。</li>
+          <li>中間探討租屋補貼與社宅供給已經離題；5 頁的預測簡報不應分散到政策建議上。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- GROUP 5 -->
+    <section id="g5" class="panel">
+      <div class="grid-3">
+        <div class="card">
+          <div class="kpi-label">11 月臺灣外銷訂單</div>
+          <div class="kpi">1,309.8 億美元 <span class="badge badge-green">YoY +79.4%</span></div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">月增 1.88%、連 22 紅，高於市場預期上限 122.8 億美元。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">科技雙引擎佔比</div>
+          <div class="kpi">80.5%</div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">電子產品 578.4 億（+104.9%）、資通訊 496.2 億（+81.1%）；傳統貨品 218.3 億。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">12 月基準預測</div>
+          <div class="kpi">1,255 億美元</div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">較 11 月小幅回落；對照去年 12 月高基期（726 億美元）推估年增收斂至約 62%。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>報告內容與預測方法</h2>
+        <ul class="clean">
+          <li><strong>淡季不淡三原因：</strong>北美雲端大廠需求不減反增、產品高值化（零組件轉整櫃組裝拉升單價）、年底與春節提前備貨。</li>
+          <li><strong>預測架構：</strong>結合由上而下（經濟部全年目標扣減前 11 月實績）與由下而上（歐美年底結帳／春節備貨動能、晶片出口審查風險與去年高基期修正）。</li>
+          <li><strong>三情境機率：</strong>悲觀（出口審查轉嚴＋需求透支）、中性基準（機率最高，符合全年目標軌跡）、樂觀（AI 伺服器超預期放量）。</li>
+        </ul>
+      </div>
+
+      <div class="critique-box">
+        <h3>老師講評</h3>
+        <ul>
+          <li>最後一頁未直接標明「預測值 1,255 億美元相比 11 月是增加還是減少」，需讓聽眾一眼看懂關鍵方向。</li>
+          <li>用「全年預估值減去前 11 月實績」反推 12 月的方法，前提是全年預估本身要準且是最新的；<strong>經濟部每個月公佈完數據就會預測下個月</strong>，直接參考月度預測更合適（不同於台積電法說單季訂單已確定、可用季度目標反推單月）。</li>
+          <li>需明確區分「AI 分析」與「小組自己的觀點」，並交代最後三個情境機率（如 25%、55%、20%）的設定依據，不可只照唸 AI 產出的數字。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- GROUP 11 -->
+    <section id="g11" class="panel">
+      <div class="grid-3">
+        <div class="card">
+          <div class="kpi-label">11 月 → 12 月終值變化</div>
+          <div class="kpi">51.5 → 56.4 <span class="badge badge-green">+4.9 點</span></div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">現況 49.4→52.9（+3.5）、預期 52.9→58.7（+5.8）。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">12 月初值 vs. 終值</div>
+          <div class="kpi">55.7 → 56.4</div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">終值較初值上修 0.7 點；1 年期通膨預期由 3.7% 降至 3.5%。</p>
+        </div>
+        <div class="card">
+          <div class="kpi-label">下次初值預測（升幅減半法）</div>
+          <div class="kpi">58.9</div>
+          <p style="color:var(--muted); font-size:0.86rem; margin-top:0.35rem;">56.4 + (4.9 × 0.5) = 58.85 ≈ 58.9（範圍：低於 56.4 至 61.3）。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>報告內容與預測方法</h2>
+        <ul class="clean">
+          <li><strong>AI 觀點：</strong>現況與預期分項同步改善，且預期增幅較大，通膨預期微降有助減輕購買力壓力。</li>
+          <li><strong>小組觀點：</strong>對回升態度較保守——3.5% 通膨預期仍高於 2024 年前水準，不確定／悲觀者比率仍停留在 8%；年末折扣暫時改善耐久財購買感受，節後仍須觀察續航力。</li>
+          <li><strong>預測方法：</strong>採保守慣性假設，將本月升幅 4.9 點乘以 0.5（無歷史迴歸依據，視為折衷係數），推估下次初值為 58.9（預計 1 月 8 日公佈）。</li>
+        </ul>
+      </div>
+
+      <div class="critique-box">
+        <h3>老師講評</h3>
+        <ul>
+          <li><strong>釐清資料期別：</strong>1 月 8 日公佈的數據需確認調查月份，避免混淆「調查月份」與「公佈月份」。</li>
+          <li><strong>勿混用初值與終值做落差：</strong>市場反映的預期落差應採「初值 vs. 市場預期初值」或「終值 vs. 市場預期終值」，而不是拿「終值減初值」當成預期落差。</li>
+          <li>建議進一步了解密西根大學問卷的調查規模、固定公佈時程與細部領先指標，從底層數據出發預測，而非僅用經驗性「升幅減半（0.5 係數）」。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CLOSING REMARKS -->
+    <section id="closing" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>核心提醒：戒掉念稿，成為 AI 的「老闆」</h2>
+          <div class="highlight-box">
+            「AI 是你的夥伴與員工，它速度很快、很厲害，但你不能把所有責任交給它。每次報告拿著手機一直念稿、一問三不知，這非常可惜。」
+          </div>
+          <ul class="clean">
+            <li><strong>用 AI 檢查 AI：</strong>拿到 AI 生成的資料後，除了用自己的專業知識檢核，也可以用不同工具交叉驗證。</li>
+            <li><strong>真正吸收內容：</strong>看不懂 AI 給的公式或數字，就把它當家教繼續追問，直到完全理解；如果某個指標真的太難駕馭，就換一個自己能掌握的題目。</li>
+            <li><strong>職場競爭力：</strong>企業已在評估新鮮人價值——若只會轉貼 AI 產出，資深員工配上 AI 工具就能取代，因此「理解並為內容負責」才是關鍵。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>下學期課程預告</h2>
+          <ul class="clean">
+            <li><strong>課程形式升級：</strong>下學期週五上午同時段持續開設 AI 相關課程，將從這學期的「簡短多頁簡報」進階到<strong>完整的書面研究報告</strong>（篇幅不超過 10 頁）。</li>
+            <li><strong>主題範圍：</strong>可做產業研究報告、總體經濟指標報告或個案研究（與老師討論確認方向）。</li>
+            <li><strong>教學支援：</strong>老師將提供報告架構、分析方法與工具，同樣需要上台報告以確保每位同學真正理解自己寫的內容。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    2026/12/31 課堂小組報告彙整（第 1、14、5、11 組與老師總結評論）｜單頁互動 HTML 版
+  </footer>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
